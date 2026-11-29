@@ -1,0 +1,11 @@
+{
+  "commit": "686e3be",
+  "bg_hash": "d361af0fb02de58f2c49433e9210ca75ffecfab95a532ffb46c0c8220cb5a826",
+  "scenarios": {
+    "sawit_x_madura": "07ea9b42bb7d7c70186870524e40ac3d8e43b6b984c612cd605ac9dc10ad9838",
+    "bro_x_sawit": "e9796588c06394723f464f8639e00dccb52cc32935a8d57dceaa0e879dda5539",
+    "hashim_x_patrick": "82ff1306fa5cd7b625b524c09f06b3ce503d5eee86a260a5cd1370af27b52369",
+    "default_x_bro": "72b43aa6cca7c03362f13fa9559a4fb6d4022b8bb7f9bc560a3ea15c4b157a4d",
+    "sawit_x_madura_n5": "38944d59afd9204688ad064e514beedaf9168647ff3abd1ecd10050d4171163a"
+  }
+}
