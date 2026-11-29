@@ -85,6 +85,14 @@
   opacity: 1;
 }
 
+/* FIX: aturan per-id (#screen-xxx{display:flex}) lebih spesifik dari .ui-screen{display:none},
+   sehingga semua layar selalu tampil bertumpuk dan layar terakhir (credits) menelan semua tap.
+   Layar yang tidak aktif WAJIB display:none. */
+.ui-screen:not(.is-active) {
+  display: none !important;
+  pointer-events: none !important;
+}
+
 .ui-screen.is-transparent {
   background: rgba(6, 7, 12, 0.88);
 }
@@ -1555,3 +1563,36 @@
   }
 }
 
+
+
+/* FIX: aturan global `canvas{background:#000}` dari engine membuat canvas hero/preview/potret UI jadi kotak hitam */
+#ui-root canvas,
+#ui-hud canvas,
+.ui-modal canvas {
+  background: transparent;
+}
+
+/* FIX: layar battle hanya wadah transparan di atas kanvas game. Sebelumnya memakai .is-transparent
+   (hitam 88%) + pointer-events:auto => game nyaris tak terlihat dan tap/kontrol touch tidak sampai ke game. */
+#screen-battle,
+#screen-battle.is-transparent {
+  background: transparent !important;
+  pointer-events: none !important;
+  padding: 0 !important;
+}
+
+/* --- FIX: layar pendek (HP landscape) & teks panjang --- */
+.ui-cs-head{flex-wrap:nowrap;min-width:0;}
+.ui-cs-name{font-size:clamp(20px,4.2vw,30px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.ui-tier-pill{white-space:nowrap;flex:0 0 auto;}
+.ui-result-title{white-space:nowrap;}
+@media (max-height:480px){
+  .ui-result-box{padding:10px 18px;gap:6px;width:min(94vw,600px);}
+  .ui-result-title{font-size:clamp(26px,6vw,38px);letter-spacing:2px;}
+  .ui-result-anim-wrap{width:96px;height:96px;}
+  #ui-result-canvas{max-width:100%;max-height:100%;}
+  .ui-result-body{gap:12px;}
+  .ui-result-actions{gap:6px;}
+  .ui-vs-canvas{width:min(150px,38vh);height:min(150px,38vh);}
+}
+#screen-versus{position:absolute;inset:0;}

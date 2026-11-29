@@ -1250,18 +1250,10 @@
         if (!ch || !ch.atlas || !ch.img) return;
 
         ctx.clearRect(0, 0, cv.width, cv.height);
-        const anim = (ch.atlas.animations && ch.atlas.animations.idle) || ['idle_0'];
-        const frameName = anim[Math.floor(frame / 6) % anim.length];
-        const fd = ch.atlas.frames && ch.atlas.frames[frameName];
-        if (fd) {
-          const f = fd.frame;
-          const scale = 2.4;
-          const dw = f.w * scale;
-          const dh = f.h * scale;
-          const dx = (cv.width - dw) / 2;
-          const dy = cv.height - dh - 16;
-          ctx.drawImage(ch.img, f.x, f.y, f.w, f.h, dx, dy, dw, dh);
-        }
+        const fid = this.animFrameId(ch, ['idle'], frame * 10);
+        const hsc = (ch.def && ch.def.sc) || 1;
+        const fh = (ch.atlas.frames[fid] && ch.atlas.frames[fid].h) || 100;
+        this.drawSpriteFrame(ctx, ch, fid, cv.width / 2, cv.height - 14, Math.min(2.4, (cv.height - 30) / (fh * hsc)) * hsc);
         frame++;
       };
       this.heroAnimReq = requestAnimationFrame(loop);
@@ -1297,10 +1289,10 @@
         this.renderPortraitToCanvas(thumb, id);
 
         tile.appendChild(thumb);
-        tile.innerHTML += `
+        tile.insertAdjacentHTML("beforeend", `
           <span class="ui-cs-tile-name">${(global.SHORT && global.SHORT[id]) || id}</span>
           <span class="ui-cs-tile-tier">TIER ${meta.tier || 'B'}</span>
-        `;
+        `);
 
         tile.onclick = () => {
           this.playSfx('tick');
@@ -1314,20 +1306,49 @@
       });
     },
 
+    /* FIX: format atlas asli = animations[nama].frames (array id) + frames[id] = {x,y,w,h,pivot} (bukan fd.frame),
+       dan sheet HD memakai atlas.hs (=2) sebagai pengali koordinat sumber. Satu helper dipakai semua layar. */
+    animFrameId(ch, names, tick, fps) {
+      const an = ch && ch.atlas && ch.atlas.animations;
+      if (!an) return null;
+      let a = null;
+      for (const n of names) { if (an[n] && an[n].frames && an[n].frames.length) { a = an[n]; break; } }
+      if (!a) { const k = Object.keys(an)[0]; a = k ? an[k] : null; }
+      if (!a || !a.frames || !a.frames.length) return null;
+      const f = fps || a.fps || 8;
+      return a.frames[Math.floor(tick * f / 60) % a.frames.length];
+    },
+
+    // gambar frame dengan titik pijakan (pivot) di (cx, baseY); scale = piksel kanvas per piksel sprite 1x
+    drawSpriteFrame(ctx, ch, frameId, cx, baseY, scale, flip) {
+      const fd = ch && ch.atlas && ch.atlas.frames && ch.atlas.frames[frameId];
+      if (!fd || !ch.img) return false;
+      const hs = ch.atlas.hs || 1;
+      const pv = fd.pivot || [fd.w / 2, fd.h];
+      ctx.save();
+      ctx.translate(cx, baseY);
+      if (flip) ctx.scale(-1, 1);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(ch.img, fd.x * hs, fd.y * hs, fd.w * hs, fd.h * hs, -pv[0] * scale, -pv[1] * scale, fd.w * scale, fd.h * scale);
+      ctx.restore();
+      return true;
+    },
+
     renderPortraitToCanvas(canvas, charId) {
-      if (!global.G || !global.G.chars || !global.G.chars[charId]) return;
+      if (!canvas || !global.G || !global.G.chars || !global.G.chars[charId]) return;
       const ch = global.G.chars[charId];
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const anim = (ch.atlas.animations && ch.atlas.animations.idle) || ['idle_0'];
-      const fd = ch.atlas.frames && ch.atlas.frames[anim[0]];
-      if (fd && ch.img) {
-        const f = fd.frame;
-        // Crop head & torso (upper 55%)
-        const cropH = f.h * 0.55;
-        ctx.drawImage(ch.img, f.x, f.y, f.w, cropH, 0, 0, canvas.width, canvas.height);
-      }
+      const id = this.animFrameId(ch, ['idle'], 0);
+      const fd = id && ch.atlas.frames[id];
+      if (!fd || !ch.img) return;
+      const hs = ch.atlas.hs || 1;
+      // kepala + torso (55% atas), dipas ke kanvas tanpa distorsi, rata atas-tengah
+      const srcH = fd.h * 0.55;
+      const sc = Math.min(canvas.width / fd.w, canvas.height / srcH);
+      const dw = fd.w * sc, dh = srcH * sc;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(ch.img, fd.x * hs, fd.y * hs, fd.w * hs, srcH * hs, (canvas.width - dw) / 2, 0, dw, dh);
     },
 
     updateCharDetail(container, charId) {
@@ -1392,18 +1413,10 @@
         lastT = now;
 
         ctx.clearRect(0, 0, cv.width, cv.height);
-        const anim = (ch.atlas.animations && ch.atlas.animations.idle) || ['idle_0'];
-        const frameName = anim[Math.floor(frame / 6) % anim.length];
-        const fd = ch.atlas.frames && ch.atlas.frames[frameName];
-        if (fd && ch.img) {
-          const f = fd.frame;
-          const scale = 1.8;
-          const dw = f.w * scale;
-          const dh = f.h * scale;
-          const dx = (cv.width - dw) / 2;
-          const dy = cv.height - dh - 8;
-          ctx.drawImage(ch.img, f.x, f.y, f.w, f.h, dx, dy, dw, dh);
-        }
+        const fid = this.animFrameId(ch, ['idle'], frame * 10);
+        const hsc = (ch.def && ch.def.sc) || 1;
+        const fh = (ch.atlas.frames[fid] && ch.atlas.frames[fid].h) || 100;
+        this.drawSpriteFrame(ctx, ch, fid, cv.width / 2, cv.height - 10, Math.min(3, (cv.height - 24) / (fh * hsc)) * hsc);
         frame++;
       };
       this.previewAnimReq = requestAnimationFrame(loop);
@@ -1487,6 +1500,8 @@
       if (global.G && typeof global.G.begin === 'function') {
         global.G.begin(s.p1, s.cpu, s.level, s.n, s.t);
       }
+      this.renderPortraitToCanvas(document.getElementById('ui-hud-p1-avatar'), s.p1);
+      this.renderPortraitToCanvas(document.getElementById('ui-hud-p2-avatar'), s.cpu);
       this.go('battle');
     },
 
@@ -1615,18 +1630,10 @@
         lastT = now;
 
         ctx.clearRect(0, 0, cv.width, cv.height);
-        const anim = (ch.atlas.animations && (ch.atlas.animations.victory || ch.atlas.animations.win || ch.atlas.animations.idle)) || ['idle_0'];
-        const frameName = anim[Math.floor(frame / 6) % anim.length];
-        const fd = ch.atlas.frames && ch.atlas.frames[frameName];
-        if (fd && ch.img) {
-          const f = fd.frame;
-          const scale = 1.6;
-          const dw = f.w * scale;
-          const dh = f.h * scale;
-          const dx = (cv.width - dw) / 2;
-          const dy = cv.height - dh;
-          ctx.drawImage(ch.img, f.x, f.y, f.w, f.h, dx, dy, dw, dh);
-        }
+        const fid = this.animFrameId(ch, ['victory', 'win', 'idle'], frame * 6);
+        const hsc = (ch.def && ch.def.sc) || 1;
+        const fh = (ch.atlas.frames[fid] && ch.atlas.frames[fid].h) || 100;
+        this.drawSpriteFrame(ctx, ch, fid, cv.width / 2, cv.height - 4, Math.min(2.6, (cv.height - 12) / (fh * hsc)) * hsc);
         frame++;
       };
       this.resultAnimReq = requestAnimationFrame(loop);

@@ -3007,4 +3007,8 @@ function loop(now){
 }
 resize();requestAnimationFrame(loop);boot();
 window.FIGHTER=G; // untuk debug
+// UI-BRIDGE: const/let di script klasik TIDAK jadi properti window, padahal ui/ui.js mengaksesnya lewat window (global.G, global.SND, ...).
+// Tanpa ini: grid karakter kosong, G.begin tak pernah dipanggil, suara/pause/setelan grafis tak tersambung. Hanya mengekspos referensi, tidak mengubah logika.
+Object.assign(window,{G,SND,SHORT,CHARDEF,LEVELS,MAXHP,MAXEN,ULTC,buf,codes,touch});
+Object.defineProperty(window,'SCAP',{get(){return SCAP},set(v){SCAP=v},configurable:true});
 </script>
