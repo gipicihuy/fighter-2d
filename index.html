@@ -3,6 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Fighter 2D</title>
+<link rel="stylesheet" href="ui/ui.css">
+<script src="ui/charmeta.js" defer></script>
+<script src="ui/ui.js" defer></script>
 <style>
 @font-face{font-family:'RoadRage';src:url('road-rage.otf') format('opentype'),url('https://cdn.zass.in/X6Kjo95583.otf') format('opentype');font-display:block}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -223,6 +226,9 @@ const SND={ctx:null,m:null,muted:false,nb:null,koBuf:null,koSrc:null,
   if(!this.ctx){
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
    this.ctx=new AC();this.m=this.ctx.createGain();this.m.gain.value=this.muted?0:.55;this.m.connect(this.ctx.destination);
+   // UI-HOOK H6: Audio busses
+   this.busMusic=this.ctx.createGain();this.busMusic.gain.value=1;this.busMusic.connect(this.m);
+   this.busSfx=this.ctx.createGain();this.busSfx.gain.value=1;this.busSfx.connect(this.m);
    const n=this.ctx.sampleRate;this.nb=this.ctx.createBuffer(1,n,n);const d=this.nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
    this.bgm();this.loadKO();
   }
@@ -237,20 +243,20 @@ const SND={ctx:null,m:null,muted:false,nb:null,koBuf:null,koSrc:null,
   this.stopKO();
   if(!this.ctx||!this.koBuf){this.play('ko');return KO_FALLBACK_DUR}
   const c=this.ctx,src=c.createBufferSource(),g=c.createGain();
-  src.buffer=this.koBuf;g.gain.value=1.4;src.connect(g);g.connect(this.m);src.onended=()=>{if(this.koSrc===src)this.koSrc=null};
+  src.buffer=this.koBuf;g.gain.value=1.4;src.connect(g);g.connect(this.busSfx||this.m);src.onended=()=>{if(this.koSrc===src)this.koSrc=null};
   src.start();this.koSrc=src;return this.koBuf.duration;
  },
  stopKO(){if(this.koSrc){try{this.koSrc.stop()}catch(_){}this.koSrc=null}},
  mute(v){this.muted=v;if(this.m)this.m.gain.value=v?0:.55;$('sndBtn').textContent=v?'🔇':'🔊'},
- tone(f0,f1,dur,type,vol,delay){
+ tone(f0,f1,dur,type,vol,delay,outNode){
   if(!this.ctx)return;const c=this.ctx,t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();
   o.type=type||'square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(this.m);o.start(t);o.stop(t+dur+.02);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(outNode||this.busSfx||this.m);o.start(t);o.stop(t+dur+.02);
  },
- noise(dur,vol,f0,f1,type,delay){
+ noise(dur,vol,f0,f1,type,delay,outNode){
   if(!this.ctx)return;const c=this.ctx,t=c.currentTime+(delay||0),s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();
   s.buffer=this.nb;fl.type=type||'lowpass';fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(this.m);s.start(t);s.stop(t+dur+.02);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(outNode||this.busSfx||this.m);s.start(t);s.stop(t+dur+.02);
  },
  say(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.pitch=.55;u.rate=1.1;u.volume=1;speechSynthesis.speak(u)}catch(_){}},
  play(n){
@@ -310,9 +316,10 @@ const SND={ctx:null,m:null,muted:false,nb:null,koBuf:null,koSrc:null,
  bgm(){
   const bass=[55,55,65.4,55,49,49,61.7,49],lead=[220,262,330,262,196,247,294,247];let i=0;
   setInterval(()=>{
-   if(this.muted||!G.p1||G.phase==='menu'||G.phase==='end'||G.freeze>0||G.koFx)return;
-   const k=i++%8;this.tone(bass[k],bass[k]*.99,.16,'triangle',.16);
-   if(k%2===0)this.tone(lead[(i>>1)%8],lead[(i>>1)%8]*.99,.14,'square',.035);
+    // UI-HOOK H2: BGM Pause guard
+    if(this.muted||!G.p1||G.phase==='menu'||G.phase==='end'||G.freeze>0||G.koFx||(window.UI&&UI.paused))return;
+    const k=i++%8;this.tone(bass[k],bass[k]*.99,.16,'triangle',.16,0,this.busMusic);
+    if(k%2===0)this.tone(lead[(i>>1)%8],lead[(i>>1)%8]*.99,.14,'square',.035,0,this.busMusic);
   },170);
  }
 };
@@ -950,7 +957,7 @@ let pwLast=0,pwEma=16.7,pwSlow=0,pwPend=false;
 function perfWatch(now){ // kualitas adaptif: frame rata-rata > ~26ms (di bawah ~38fps) cukup lama -> turunkan resolusi kanvas 1 tingkat.
  // Selama K.O. penurunan hanya DITANDAI dan baru diterapkan setelah animasi K.O. selesai (resize di tengah sinematik malah bikin patah).
  const d=now-pwLast;pwLast=now;
- if(d>100||d<=0||document.hidden||!G.p1||G.phase==='menu'||G.phase==='end')return;
+ if(d>100||d<=0||document.hidden||!G.p1||G.phase==='menu'||G.phase==='end'||(window.UI&&UI.paused))return;
  const ko=!!G.koFx;pwEma+=(d-pwEma)*.08;
  if(pwEma>26&&S>1){if(++pwSlow>(ko?40:120))pwPend=true}else pwSlow=Math.max(0,pwSlow-2);
  if(pwPend&&!ko&&S>1){pwPend=false;pwSlow=0;pwEma=16.7;SCAP=S-1;resize();clearTimeout(koWarmT);koWarmT=setTimeout(koWarm,100);console.info('[perf] FPS rendah, resolusi kanvas diturunkan ke',SCAP)}
@@ -2436,6 +2443,8 @@ const G={
  },
  finish(w){
   this.phase='end';this.koFx=null;
+  // UI-HOOK H3: Match end hook
+  if(window.UI&&typeof UI.onMatchEnd==='function'&&UI.onMatchEnd(w))return;
   document.getElementById('endT').textContent=(w===this.p1?'KAMU MENANG!':'KAMU KALAH')+'  ('+this.p1.wins+' - '+this.p2.wins+')';
   document.getElementById('end').classList.remove('hide');
  },
@@ -2948,7 +2957,10 @@ $('menuBtn').onclick=showMenu;
 
 let prev=performance.now(),acc=0;
 function loop(now){
- requestAnimationFrame(loop);perfWatch(now);
+ requestAnimationFrame(loop);
+ // UI-HOOK H1: Pause freezing
+ if(window.UI&&UI.paused){prev=now;acc=0;return}
+ perfWatch(now);
  acc+=Math.min(100,now-prev)*G.koTimeScale();prev=now;
  while(acc>=1000/60){acc-=1000/60;G.tick()}
  G.alpha=Math.min(1,acc/(1000/60));G.draw();padState();
