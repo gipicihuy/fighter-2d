@@ -119,8 +119,17 @@ Cambuk Sarung RAJA MADURA bisa menangkis ULT CEO SAWIT kalau timingnya pas (jend
 
 AI bot sadar jangkauan ULT: karakter dengan ULT yang bisa mengejar dari jauh (sawit homing, sarung ular Madura) langsung ULT dari jarak jauh (zoning), tidak lagi lari dulu sampai dekat. ULT jarak dekat (Patrick, Karakter 1) tetap dipakai saat dekat.
 
-## ULT clash & tangkisan sarung
-- Dua ULT beradu = **overpower**: keduanya kena damage dan terpental, dengan **damage falloff**: tepat di titik benturan damage maksimum (40), makin jauh makin kecil (min 20%), plus petir, awan ledakan, ledakan beruntun, dan slow-mo, shake besar, kubah + gelombang kejut selebar arena, pilar energi, retakan tanah, serpihan sawit & kain sarung beterbangan. Tidak ada teks.
+## ULT clash (redesain realistis & beda tiap karakter) & tangkisan sarung
+- Dua ULT beradu = **overpower**: keduanya kena damage dan terpental, dengan **damage falloff**: tepat di titik benturan damage maksimum (40), makin jauh makin kecil (min 20%), HP tidak turun di bawah 1 (tidak KO ganda).
+- **Efek visual realistis di titik kontak (radius 120–220 px)**: bukan ledakan nuklir generik, melainkan dibentuk oleh tanda tangan (SIG) material & jurus masing-masing karakter:
+  - **Karakter 1**: plasma merah-putih panas, percikan linear searah beam, scorch mark memanjang di lantai.
+  - **Patrick**: plasma biru-cyan, riak energi, butiran cahaya melayang, kilat listrik tipis.
+  - **CEO SAWIT**: buah sawit raksasa pecah (serpihan kulit coklat-merah & daging oranye), tetesan minyak melengkung jatuh, asap gelap berminyak.
+  - **Hashim Ma'juj**: retakan tanah, serpihan batu & tanah beterbangan, pecahan kayu pohon patah, debu tebal, getaran rendah.
+  - **Raja Madura**: sarung sobek jadi helai kain melayang pelan, percikan logam celurit, kilatan tebasan tipis tajam.
+  - **Yang Bro Rasakan**: distorsi gravitasi, partikel tersedot ke lubang hitam, cincin lensa gelap-ungu, lalu lontaran materi ke luar saat kolaps.
+- **Mode benturan (MODE)**: `beam×beam` (beam struggle dengan bola energi bergetar & semburan percikan vertikal), `beam×proj` (beam menembus dan memecah proyektil), `snake×X` (sarung menjerat lalu sobek), `blackhole×X` (lubang hitam menyedot lalu melontarkan materi lawan), `summon×X` (objek summon hancur), dan `caster×caster` (gelombang tekanan lokal dorong).
+- Shake terkendali (18–26), flash putih singkat (<= 4 tick), slow-mo 0,35 detik, tanpa teks "ULT CLASH".
 - **CEO SAWIT bisa menangkis Cambuk Sarung Madura** dengan serangan dasar (punch/kick/heavy, diayun saat dicambuk) atau skill dasar. Berhasil = sarung batal, Madura terguncang, Sawit +15 energi. Bot Sawit juga kadang menangkis.
 - **ULT CAROK (ular sarung) jauh lebih susah ditangkis**: terlalu cepat & lentur buat ditinju, jadi punch/kick/heavy TIDAK bisa memotongnya. Cuma skill (sawit kecil) yang kena kepala ular, itu pun peluang 35% dan ada cooldown 7 detik. Bot Sawit ikut aturan yang sama.
 
@@ -133,6 +142,3 @@ Taunting menang RAJA MADURA: setelah menang dia muter balik (memutar badan 180 d
 Putar balik taunting Madura sekarang satu putaran penuh 360 derajat (depan, sisi tipis, punggung, sisi tipis, depan lagi) sambil loncat, dan melambat saat punggungnya menghadap.
 
 Taunting menang Madura sekarang muter kayak gasing: 5 putaran cepat di tempat (mulai pelan, ngebut, lalu melambat) dengan afterimage, loncat melayang, debu di lantai, dan suara whoosh berulang, lalu berhenti menghadap korban.
-
-## Rencana: redesain efek ULT CLASH
-Lihat **`ULT_CLASH_SPEC.md`** (brief untuk AI agent: efek clash realistis, beda tiap karakter, bukan ledakan nuklir untuk semua). Alat render tanpa browser: `tools/clash_preview.js` (`npm i canvas`).
