@@ -129,7 +129,52 @@ AI bot sadar jangkauan ULT: karakter dengan ULT yang bisa mengejar dari jauh (sa
   - **Raja Madura**: sarung sobek jadi helai kain melayang pelan, percikan logam celurit, kilatan tebasan tipis tajam.
   - **Yang Bro Rasakan**: distorsi gravitasi, partikel tersedot ke lubang hitam, cincin lensa gelap-ungu, lalu lontaran materi ke luar saat kolaps.
 - **Mode benturan (MODE)**: `beam×beam` (beam struggle dengan bola energi bergetar & semburan percikan vertikal), `beam×proj` (beam menembus dan memecah proyektil), `snake×X` (sarung menjerat lalu sobek), `blackhole×X` (lubang hitam menyedot lalu melontarkan materi lawan), `summon×X` (objek summon hancur), dan `caster×caster` (gelombang tekanan lokal dorong).
-- Shake terkendali (18–26), flash putih singkat (<= 4 tick), slow-mo 0,35 detik, tanpa teks "ULT CLASH".
+- **Sistem Power Tier (Clash v2 — "Epic Moment" & Dynamic Shake)**:
+  Batas kaku lama dicabut dan diganti sistem Power Tier yang menskalakan dampak benturan berdasarkan bobot jurus dan kedekatan kontak ($k = \max(fr_A, fr_B)$):
+
+  | Metrik | Tier B | Tier A | Tier S (Overpower / Berat) |
+  |---|---|---|---|
+  | **Kriteria** | Benturan jauh / jarak > 160 | `beam×beam`, `snake` Madura | `summon` Hashim, `sawit_big` CEO Sawit, `blackhole` Bro, mirror clash, kontak dekat ($fr \ge 0.85$) |
+  | **Puncak getar (`shake`)** | 34 (±10 px) | 50 (±15 px) | 70 (±21 px) |
+  | **Hitstop** | 7 tick | 10 tick | 14 tick |
+  | **Flash putih** | alpha 0.45 / 3 tick | alpha 0.6 / 4 tick | alpha 0.8 / 5 tick |
+  | **Slow-mo ramp** | 0.35× / 0.30 dtk | 0.28× / 0.45 dtk | 0.22× / 0.60 dtk |
+  | **Hentakan kamera (zoom)** | +0.05 | +0.09 | +0.15 |
+  | **Ekor getar (rumble)** | 0.5 dtk | 0.8 dtk | 1.2 dtk |
+  | **Roll kamera** | ±0.6° | ±1.0° | ±1.4° |
+
+- **Sistem Getar Terarah, Ekor Rumble & Roll Kamera (`cshake`)**:
+  - **Getar Terarah**: Dominan pada sumbu benturan (70% sumbu X searah garis antar-karakter, 30% sumbu Y) menggunakan noise berbasis multi-sinus mulus, bukan `Math.random()` per-frame.
+  - **Karakter getar per jenis ULT**:
+    - Berat (Hashim, CEO Sawit): ±12 Hz, amplitudo besar, ekor panjang, hentakan zoom kuat.
+    - Tajam (Raja Madura): ±30 Hz, sentakan cepat dan tajam.
+    - Energi (Karakter 1, Patrick): ±40 Hz getar listrik konsisten.
+    - Gravitasi (Bro): ±8 Hz, sedikit zoom-out saat menyedot lalu hentakan keras saat lubang hitam kolaps.
+  - **Roll Kamera**: Rotasi dinamis di sekitar pusat layar ($W/2, H/2$) yang meluruh bersama amplitudo getar tanpa mempengaruhi HUD.
+  - **Ekor Rumble**: Getaran berlanjut pada 15–25% amplitudo puncak selama durasi rumble, memberi bobot sisa (aftermath).
+- **Struktur Momen Sinematik**:
+  1. *Antisipasi (-300 ms)*: Pada jarak 70–160 px sebelum benturan, terjadi zoom masuk tipis (+0.03), audio swell naik, dan kilatan cahaya konvergen ke titik temu.
+  2. *Impact Frame (0–50 ms)*: Kontras tinggi 2–3 tick dengan inti putih-panas radial ($r \le 90$) dan kegelapan di sekelilingnya (alpha 0.35) mempertegas siluet kedua petarung, langsung disusul hitstop.
+  3. *Slow-Mo Ramp & Ghost Trail*: Skala waktu naik mulus (ease-out) kembali ke 1.0, disertai 2–3 bayangan transparan (afterimage ghost) petarung saat terlempar dan percikan gesekan debu di kaki.
+  4. *Pencahayaan Arena & Aberasi Kromatik*: Cahaya radial additive ($r \approx 260$) menerangi arena selama benturan, ditambah 2 cincin kromatik merah-biru ringan dan speed lines radial ke arah luar.
+
+- **Perintah Uji `tools/clash_preview.js` per Skenario**:
+  ```bash
+  # Tier S: Hashim Ma'juj vs CEO Sawit
+  P=hashim B=sawit OUT=/tmp/clash_tier_s.png node tools/clash_preview.js
+
+  # Tier A: Karakter 1 vs Patrick (Beam Clash)
+  P=default B=patrick OUT=/tmp/clash_tier_a.png node tools/clash_preview.js
+
+  # Tier B: Sawit vs Madura (Benturan Jarak Jauh)
+  P=sawit B=madura AX=60 BX=340 OUT=/tmp/clash_tier_b.png node tools/clash_preview.js
+
+  # Overpower Bro: Gravitasi Black Hole vs Sawit
+  P=bro B=sawit OUT=/tmp/clash_bro.png node tools/clash_preview.js
+
+  # Uji layar HP (Mobile Viewport)
+  VW=390 VH=844 P=hashim B=sawit OUT=/tmp/clash_mobile.png node tools/clash_preview.js
+  ```
 - **CEO SAWIT bisa menangkis Cambuk Sarung Madura** dengan serangan dasar (punch/kick/heavy, diayun saat dicambuk) atau skill dasar. Berhasil = sarung batal, Madura terguncang, Sawit +15 energi. Bot Sawit juga kadang menangkis.
 - **ULT CAROK (ular sarung) jauh lebih susah ditangkis**: terlalu cepat & lentur buat ditinju, jadi punch/kick/heavy TIDAK bisa memotongnya. Cuma skill (sawit kecil) yang kena kepala ular, itu pun peluang 35% dan ada cooldown 7 detik. Bot Sawit ikut aturan yang sama.
 
