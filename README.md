@@ -189,3 +189,46 @@ Putar balik taunting Madura sekarang satu putaran penuh 360 derajat (depan, sisi
 Taunting menang Madura sekarang muter kayak gasing: 5 putaran cepat di tempat (mulai pelan, ngebut, lalu melambat) dengan afterimage, loncat melayang, debu di lantai, dan suara whoosh berulang, lalu berhenti menghadap korban.
 
 CEO SAWIT sekarang bisa menangkis ULT ular Madura dengan serangan dasar (pukul/tendang yang kena kepala sarung saat frame aktif) maupun skill sawit; jendela menangkis cambuk dilonggarkan. Sarung yang tertangkis mleyot lemas ke arah acak lalu jatuh ke lantai.
+
+## UI & Menu Sistem (Arcade Noir Upgrade)
+
+Pembaruan antarmuka dan pengalaman pengguna (UI/UX) mengusung tema **Arcade Noir** modern dengan sudut potong geometri diagonal (`clip-path`), tipografi RoadRage, palet neon redup, dan transisi *slash wipe* dinamis.
+
+### 1. Alur Layar (Screen Flow)
+- **Loading Screen**: Memantau progress pemuatan aset nyata (persentase berbasis byte dan langkah pemuatan: data karakter, spritesheet atlas, font K.O., dan efek procedural). Dilengkapi tip kontrol petarung.
+- **Press Start**: Mengaktifkan Web Audio API melalui interaksi pengguna pertama kali, memutar musik latar menu prosedural.
+- **Main Menu**: Pilihan menu miring bertingkat (PLAY, TRAINING, ARCADE/STORY disabled, VERSUS, SETTINGS, CREDITS), didampingi panggung hero dengan animasi sprite idle karakter yang berganti dinamis tiap 6 detik, aura cahaya warna tema, dan tombol cepat suara & layar penuh.
+- **Mode Select**: 4 kartu mode (Single Player duel 1v1, Versus 1v1 bebas, 1 vs Banyak dengan stepper jumlah musuh & tim, serta Training). Pengaturan tingkat kesulitan bot (Mudah, Normal, Susah).
+- **Character Select**: Grid potret runtime (di-render otomatis dari frame sprite idle), preview besar animasi karakter langsung, normalisasi statistik (Power, Speed, Defense, Difficulty) dari data engine riil `CHARDEF`, tab demo animasi Skill (U) & Ultimate (I), serta pemilihan slot P1 dan CPU.
+- **Stage Select**: Tiga variasi palet arena (Metropolis Dusk / Senja bawaan asli, Cyber Night / Malam neon, dan Crimson Dawn / Fajar merah) dengan kanvas pratinjau skyline gedung.
+- **Versus Screen**: Animasi masuk sinematik kedua petarung dari sisi kiri dan kanan, logo "VS" RoadRage berkilau emas, dan transisi mulus ke laga.
+- **In-Game HUD**: Tampilan status di atas arena laga berbasis DOM/CSS responsif: health bar bergradien dengan ghost decay kerusakan, energy bar bersegmen jurus (20 EN) & ULT (50 EN), guard meter, timer laga berdenyut merah saat kritis, indikator ronde menang (pips), counter combo dinamis di sisi penyerang, serta panel sisa musuh mode 1 vs Banyak.
+- **Pause Menu**: Pembekuan total engine (AI, fisika, timer, efek visual, dan suspend audio). Menyediakan tombol Lanjutkan (Resume dengan countdown 3-2-1), Ulangi Ronde (Restart bersih), Info Karakter (daftar jurus), Pengaturan, dan Kembali ke Menu Utama.
+- **Result Screen**: Banner VICTORY / DEFEAT dramatis, animasi selebrasi kemenangan sprite pemenang, metrik laga lengkap (Damage Diberikan, Damage Diterima, Max Combo, Durasi Waktu, ULT Terpakai, Musuh K.O.), tombol Main Lagi (Rematch), Ganti Karakter, dan Menu Utama.
+
+### 2. Kontrol & Navigasi
+- **Keyboard**:
+  - `A` / `D`: Gerak Kiri / Kanan
+  - `W` / `S`: Melompat / Menangkis & Jongkok
+  - `J` / `K`: Pukulan Ringan / Tendangan
+  - `L`: Pukulan Berat
+  - `U`: Skill Khusus (20 Energi)
+  - `I`: Jurus Pamungkas ULT (50 Energi)
+  - `O`: Burst Tangkisan Darurat (Lepas Combo)
+  - `Esc` / `P`: Jeda Pertandingan (Pause) / Kembali ke menu sebelumnya
+  - `F`: Layar Penuh (Toggle Fullscreen)
+  - `M`: Senyapkan Suara (Mute Audio)
+- **Touchscreen & Mobile**: Stick analog di kiri bawah dan tombol aksi sentuh di kanan bawah dengan ukuran, opasitas, dan mode kidal yang dapat disesuaikan di Pengaturan.
+
+### 3. Pengaturan (Settings)
+Tersimpan otomatis di `localStorage` (`fighter2d.settings.v1`):
+- Slider Master Volume, Music Volume, dan SFX Volume (terhubung ke GainNode Web Audio).
+- Pengaturan Kualitas Grafis (Auto, Tinggi, Sedang, Rendah).
+- Pengaturan Goncangan Layar (Screen Shake) 0–100%.
+- Penyesuaian Kontrol Sentuh (Touch Size, Opacity, Mode Kidal, Haptic Vibrate).
+
+### 4. Arsitektur File UI
+- `ui/ui.css`: Design token, komponen Arcade Noir, transisi wipe, dan DOM HUD.
+- `ui/charmeta.js`: Metadata karakter non-gameplay (tier, deskripsi, jurus, dan formula normalisasi stat).
+- `ui/ui.js`: Screen manager, alur laga, audio bus prosedural, HUD feed, dan modal menu.
+

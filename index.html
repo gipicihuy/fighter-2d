@@ -971,27 +971,41 @@ addEventListener('resize',()=>{resize();clearTimeout(koWarmT);koWarmT=setTimeout
 const BLD=(()=>{let s=7;const r=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff,o=[];
  for(let x=-10;x<W+WW*.5*ZMAX+60;){const w=22+r()*30,h=40+r()*70;o.push({x,w:Math.floor(w),h:Math.floor(h),c:r()<.5?'#241c3d':'#2d2248'});x+=w+2+r()*4}return o})();
 const BGX0=-16;let BGC=null; // latar statis (langit + gedung+jendela) dirender SEKALI per resolusi -> ~470 fillRect/frame jadi 2 drawImage
-function bgBuild(){
+// UI-HOOK H9: Stage palette
+function bgBuild(stage){
+ stage=stage||(window.UI&&UI.session&&UI.session.stage)||'dusk';
  const R=S,bx=BLD[BLD.length-1],wL=Math.ceil(bx.x+bx.w+8-BGX0);
  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*R);c.height=Math.ceil(h*R);const x=c.getContext('2d');x.setTransform(R,0,0,R,0,0);return[c,x]};
- const[sky,sx]=mk(W,FLOOR),g=sx.createLinearGradient(0,0,0,FLOOR);g.addColorStop(0,'#141b3a');g.addColorStop(.6,'#5b3a6e');g.addColorStop(1,'#e8806a');sx.fillStyle=g;sx.fillRect(0,0,W,FLOOR);
+ const[sky,sx]=mk(W,FLOOR),g=sx.createLinearGradient(0,0,0,FLOOR);
+ if(stage==='night'){g.addColorStop(0,'#060a1a');g.addColorStop(.6,'#0e1b3d');g.addColorStop(1,'#1b2d5a')}
+ else if(stage==='dawn'){g.addColorStop(0,'#1a0c24');g.addColorStop(.6,'#481d38');g.addColorStop(1,'#ba5a36')}
+ else{g.addColorStop(0,'#141b3a');g.addColorStop(.6,'#5b3a6e');g.addColorStop(1,'#e8806a')}
+ sx.fillStyle=g;sx.fillRect(0,0,W,FLOOR);
  const[bl,bc]=mk(wL,FLOOR);bc.translate(-BGX0,0);
- for(const b of BLD){bc.fillStyle=b.c;bc.fillRect(b.x,FLOOR-b.h,b.w,b.h);
-  bc.fillStyle='rgba(255,210,120,.35)';for(let y=FLOOR-b.h+6;y<FLOOR-4;y+=9)for(let x=b.x+4;x<b.x+b.w-4;x+=8)if(((x*7+y*3)&7)<3)bc.fillRect(x,y,3,4)}
- BGC={R,sky,bl};return BGC;
+ for(const b of BLD){
+  let c=b.c;
+  if(stage==='night')c=(b.c==='#241c3d'?'#0a1128':'#111a3b');
+  else if(stage==='dawn')c=(b.c==='#241c3d'?'#2b1227':'#3b1b36');
+  bc.fillStyle=c;bc.fillRect(b.x,FLOOR-b.h,b.w,b.h);
+  bc.fillStyle=stage==='night'?'rgba(140,210,255,.35)':'rgba(255,210,120,.35)';
+  for(let y=FLOOR-b.h+6;y<FLOOR-4;y+=9)for(let x=b.x+4;x<b.x+b.w-4;x+=8)if(((x*7+y*3)&7)<3)bc.fillRect(x,y,3,4)
+ }
+ BGC={R,stage,sky,bl};return BGC;
 }
 function drawBG(cam,zm){
  cam=cam||0;zm=zm||1;
- const B=(BGC&&BGC.R===S)?BGC:bgBuild();
+ const curStage=(window.UI&&UI.session&&UI.session.stage)||'dusk';
+ const B=(BGC&&BGC.R===S&&BGC.stage===curStage)?BGC:bgBuild(curStage);
  ctx.drawImage(B.sky,0,0,W,FLOOR);
- ctx.fillStyle='rgba(255,225,160,.85)';ctx.beginPath();ctx.arc(300-cam*zm*.06,150,26,0,7);ctx.fill();
+ ctx.fillStyle=curStage==='night'?'rgba(140,210,255,.75)':curStage==='dawn'?'rgba(255,180,100,.85)':'rgba(255,225,160,.85)';
+ ctx.beginPath();ctx.arc(300-cam*zm*.06,150,26,0,7);ctx.fill();
  {const R=B.R,o=cam*zm*.5,sStart=(o-BGX0)*R,bw=B.bl.width,bh=B.bl.height; // parallax gedung: world x -> kolom strip (x-BGX0)*R
   let a=Math.round(sStart)-2,dx=(a-sStart)/R,sw=Math.round(W*R)+4; // overscan 2px kiri/kanan: tidak ada celah sub-piksel
   if(a<0){dx+=-a/R;sw+=a;a=0}
   if(a+sw>bw)sw=bw-a;
   if(sw>0)ctx.drawImage(B.bl,a,0,sw,bh,dx,0,sw/R,FLOOR)}
- ctx.fillStyle='#2b2233';ctx.fillRect(0,FLOOR,W,H-FLOOR);
- ctx.fillStyle='#6b4f7a';ctx.fillRect(0,FLOOR,W,2);
+ ctx.fillStyle=curStage==='night'?'#0c1122':curStage==='dawn'?'#261422':'#2b2233';ctx.fillRect(0,FLOOR,W,H-FLOOR);
+ ctx.fillStyle=curStage==='night'?'#1a3a70':curStage==='dawn'?'#7a3852':'#6b4f7a';ctx.fillRect(0,FLOOR,W,2);
  const cc=W/2,x0=Math.floor(cam/40)*40-40;
  ctx.fillStyle='rgba(255,255,255,.06)';
  for(let x=x0;x<cam+W/zm+80;x+=40){const X=(x-cam)*zm,q=X-(X-cc)*.25;ctx.beginPath();ctx.moveTo(X+20*zm,FLOOR+2);ctx.lineTo(q,H);ctx.lineTo(q+10,H);ctx.lineTo(X+24*zm,FLOOR+2);ctx.fill()}
@@ -1494,7 +1508,16 @@ const G={
  },
 /* ---------- HASHIM: summon pohon sawit & badak jawa ---------- */
  canUlt(f,sp){return f.hp>0&&!f.carried&&f.state!=='win'&&(sp.pierce?!(f.state==='dash'&&f.dT>9):f.vulnerable())},
- hurt(att,o,v,spec){const d=scl(att,o,v),fl=spec&&spec.noKill?Math.min(o.hp,5):0;o.hp=Math.max(fl,o.hp-d);att.en=Math.min(MAXEN,att.en+d*(spec?.5:1.5));o.en=Math.min(MAXEN,o.en+d*1.1);return d},
+ hurt(att,o,v,spec){
+  const d=scl(att,o,v),fl=spec&&spec.noKill?Math.min(o.hp,5):0;o.hp=Math.max(fl,o.hp-d);att.en=Math.min(MAXEN,att.en+d*(spec?.5:1.5));o.en=Math.min(MAXEN,o.en+d*1.1);
+  // UI-HOOK H4: Read-only match stats
+  if(window.UI&&UI.stats){
+   if(att===this.p1){UI.stats.damageDealt+=d;UI.stats.hits++}
+   else if(o===this.p1){UI.stats.damageTaken+=d}
+   if(o&&o.combo>UI.stats.maxCombo)UI.stats.maxCombo=o.combo;
+  }
+  return d
+ },
  banner2(x,y,s,sz,c){this.fx.push({k:'banner',x,y,t:0,max:56,s,sz:sz||16,c:c||'#ffd54a'})},
  castSummon(o,m){
   const sp=m.spec,face=o.face,foes=this.opps(o).filter(e=>e.hp>0),cx=x=>Math.max(40,Math.min(WW-40,x));
@@ -2238,6 +2261,11 @@ const G={
   if(this.impactFrame>0)this.impactFrame--;
   if(this.camPunch>0.001){this.camPunchTarget=0;this.camPunch+=(this.camPunchTarget-this.camPunch)*.08}else this.camPunch=0;
   this.pt++;
+  // UI-HOOK H4: tick & ult counter
+  if(window.UI&&UI.stats&&!UI.paused){
+   UI.stats.ticks++;
+   if(a&&a.state==='attack'&&a.move==='ult'&&a.t===1)UI.stats.ultCount++;
+  }
   const live=this.phase==='fight';
   if(this.phase==='intro'){if(this.pt===1)SND.play('round');if(this.pt===56)SND.play('fight')}
   if(this.phase==='intro'&&this.pt>=110){this.phase='fight';this.pt=0}
@@ -2450,6 +2478,8 @@ const G={
  },
  /* ---------- gambar ---------- */
  hud(){
+  // UI-HOOK H5: In-game HUD data feed
+  if(window.UI&&UI.domHud&&UI.active&&UI.cur&&UI.cur.id==='battle'){UI.updateHud(this);return}
   const bar=(f,x,right)=>{
    const w=150;ctx.fillStyle='#000a';ctx.fillRect(x-1,11,w+2,11);
    const pct=Math.max(0,f.hp/MAXHP),pd=Math.max(0,f.hpShow/MAXHP);
@@ -2912,10 +2942,13 @@ function startMatch(){
  G.begin(last.p,last.b,last.l,last.n,last.t);
 }
 async function boot(){
+ if(window.UI)UI.reportLoading(5,'MEMUAT DATA KARAKTER');
  const fontP=loadKOFont();
  try{
   list=await loadJSON('characters.json');
-  for(const ch of list){
+  for(let i=0;i<list.length;i++){
+   const ch=list[i];
+   if(window.UI)UI.reportLoading(5+Math.round((i+1)/list.length*70),'MEMUAT SPRITE · '+(SHORT[ch.id]||ch.name).toUpperCase());
    const atlas=await loadJSON(ch.atlas),base=new URL(ch.atlas,location.href);
    let img=null,hs=1;
    if(atlas.hd){try{img=await loadImg(new URL(atlas.hd,base).href);hs=atlas.hs||2}catch(e){img=null}}
@@ -2923,13 +2956,18 @@ async function boot(){
    atlas.hs=hs;
    G.chars[ch.id]={atlas,img,def:CHARDEF[ch.id]||genericDef(atlas),name:ch.name};
   }
- }catch(e){$('load').textContent='Gagal memuat: '+e.message+' — jalankan lewat server lokal: python serve.py';return}
+ }catch(e){
+  if(window.UI)UI.reportError(e.message);
+  $('load').textContent='Gagal memuat: '+e.message+' — jalankan lewat server lokal: python serve.py';return;
+ }
  for(const id of['selP','selB'])for(const ch of list){const o=document.createElement('option');o.value=ch.id;o.textContent=SHORT[ch.id]||ch.name;$(id).appendChild(o)}
  $('selP').value=G.chars.default?'default':list[0].id;$('selB').value=G.chars.patrick?'patrick':list[0].id;
+ if(window.UI)UI.reportLoading(85,'MENYIAPKAN FONT & EFEK');
  await Promise.race([fontP,new Promise(r=>setTimeout(r,3000))]); // pastikan font K.O. siap sebelum canvas dipakai
  $('load').classList.add('hide');
  if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)$('pad').classList.add('show');
- resize();koBuild();koWarm();showMenu();
+ resize();koBuild();koWarm();
+ if(window.UI)UI.reportLoading(100,'SEMUA ASET SIAP');
  const q=new URLSearchParams(location.search); // ?p=default&b=patrick&l=hard&auto=1 -> langsung main
  if(q.get('p')&&G.chars[q.get('p')])$('selP').value=q.get('p');
  if(q.get('b')&&G.chars[q.get('b')])$('selB').value=q.get('b');
@@ -2937,6 +2975,8 @@ async function boot(){
  const qn=+q.get('n');if(qn>=1&&qn<=10)$('selN').value=String(qn);
  const qt=+q.get('t');if(qt>=1&&qt<=10)$('selT').value=String(qt);
  if(q.get('auto'))startMatch();
+ else if(window.UI&&UI.active)UI.onLoaded();
+ else showMenu();
 }
 const root=document.documentElement,reqFS=root.requestFullscreen||root.webkitRequestFullscreen,exitFS=document.exitFullscreen||document.webkitExitFullscreen;
 function toggleFS(){
