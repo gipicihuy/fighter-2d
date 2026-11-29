@@ -187,3 +187,5 @@ Taunting menang RAJA MADURA: setelah menang dia muter balik (memutar badan 180 d
 Putar balik taunting Madura sekarang satu putaran penuh 360 derajat (depan, sisi tipis, punggung, sisi tipis, depan lagi) sambil loncat, dan melambat saat punggungnya menghadap.
 
 Taunting menang Madura sekarang muter kayak gasing: 5 putaran cepat di tempat (mulai pelan, ngebut, lalu melambat) dengan afterimage, loncat melayang, debu di lantai, dan suara whoosh berulang, lalu berhenti menghadap korban.
+
+CEO SAWIT sekarang bisa menangkis ULT ular Madura dengan serangan dasar (pukul/tendang yang kena kepala sarung saat frame aktif) maupun skill sawit; jendela menangkis cambuk dilonggarkan. Sarung yang tertangkis mleyot lemas ke arah acak lalu jatuh ke lantai.

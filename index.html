@@ -386,9 +386,9 @@ class Bot{
    const sn=foe.snake&&foe.snake.st==='fly'?foe.snake:null,wh=foe.state==='attack'&&foe.mdef&&(foe.mdef.sarung||foe.mdef.pull)&&!foe.mdef.snake&&!foe.hitDone?foe.mdef:null;
    if(!sn&&!wh)this.sgRoll=null;
    else{
-    if(this.sgRoll==null)this.sgRoll=Math.random()<(sn?.15+L.dodge*.3:.3+L.dodge*.6);
-    const near=sn?Math.hypot(sn.hx-me.x,(GROUND-sn.hy)-(me.y+50))<90:Math.abs(foe.x-me.x)<=wh.rx[1]+10;
-    if(this.sgRoll&&near&&(!sn||(me.en>=20&&G.pt>=(me.udT||0)))){I.left=I.right=I.up=I.down=0;I.attack=sn?'skill':(me.en>=20&&Math.random()<.4?'skill':(Math.random()<.5?'punch':'kick'));this.timer=22;this.sgRoll=null;return I}
+    if(this.sgRoll==null)this.sgRoll=Math.random()<(sn?.4+L.dodge*.45:.3+L.dodge*.6);
+    const near=sn?Math.hypot(sn.hx-me.x,(GROUND-sn.hy)-(me.y+50))<115:Math.abs(foe.x-me.x)<=wh.rx[1]+10;
+    if(this.sgRoll&&near){I.left=I.right=I.up=I.down=0;I.attack=sn?(me.en>=20&&G.pt>=(me.udT||0)&&Math.random()<.3?'skill':(Math.random()<.6?'punch':'kick')):(me.en>=20&&Math.random()<.4?'skill':(Math.random()<.5?'punch':'kick'));this.timer=22;this.sgRoll=null;return I}
    }
   }
   const fu=foe.state==='attack'&&foe.move==='ult'&&!foe.beamed&&!foe.fired&&!!foe.mdef.hit;
@@ -1404,7 +1404,7 @@ const CLASH_MODES = {
 
 const G={
  phase:'menu',p1:null,p2:null,projs:[],sparks:[],stop:0,shake:0,freeze:0,freezeOwner:null,freezeMax:50,flash:0,flashMaxA:0,flashMaxT:5,glare:0,glareA:0,glareMax:1,clashT:0,clashSlow:null,cshake:null,camPunch:0,camPunchTarget:0,camPunchT:0,clashPt:null,impactFrame:0,impactPt:null,antSndLast:0,round:1,pt:0,koT:0,timer:0,winner:null,msg:'',koFx:null,lastKO:null,fadeIn:0,summons:[],focus:null,
- chars:{},fx:[],interp:false,alpha:1,enemies:[],allies:[],camX:0,camOX:0,camZ:.9,camOZ:.9,camView:{x:0,w:W},
+ chars:{},fx:[],limp:[],interp:false,alpha:1,enemies:[],allies:[],camX:0,camOX:0,camZ:.9,camOZ:.9,camView:{x:0,w:W},
  begin(p1id,bid,level,n,t){
   SND.stopKO();this.koFx=null;
   const mk=(id,ctrl,label)=>{const c=this.chars[id];return new Fighter(id,c.def,c.atlas,c.img,label,ctrl)};
@@ -1425,7 +1425,7 @@ const G={
   this.enemies.forEach((e,i)=>{e.reset(WW/2+90+i*46,-1);e.ctrl.timer=0});
   this.camZ=this.camOZ=this.zoomTarget();this.camX=this.camOX=this.camTarget();
   this.fadeIn=this.koFx?30:0;this.koFx=null;this.lastKO=null;
-  this.projs=[];this.summons=[];this.focus=null;this.sparks=[];this.fx=[];this.stop=0;this.shake=0;this.freeze=0;this.flash=0;this.glare=0;this.cshake=null;this.camPunch=0;this.camPunchTarget=0;this.camPunchT=0;this.clashPt=null;this.impactFrame=0;this.impactPt=null;this.timer=ROUND_TIME*60;this.phase='intro';this.pt=0;this.winner=null;
+  this.projs=[];this.summons=[];this.focus=null;this.sparks=[];this.fx=[];this.limp=[];this.stop=0;this.shake=0;this.freeze=0;this.flash=0;this.glare=0;this.cshake=null;this.camPunch=0;this.camPunchTarget=0;this.camPunchT=0;this.clashPt=null;this.impactFrame=0;this.impactPt=null;this.timer=ROUND_TIME*60;this.phase='intro';this.pt=0;this.winner=null;
  },
  sfx(n){SND.play(n)},
  startFreeze(o){this.freeze=this.freezeMax;this.freezeOwner=o;SND.play('charge')},
@@ -1780,26 +1780,23 @@ const G={
     const sn=o.snake&&o.snake.st==='fly'?o.snake:null,
      wh=o.mdef&&(o.mdef.sarung||o.mdef.pull)&&!o.mdef.snake&&!o.hitDone&&!o.parry&&o.mdef.hit&&o.frameIdx()<=o.mdef.hit[1]?o.mdef:null;
     if(!sn&&!wh){o.udRoll=null;continue}
-    if(sn){ // ULT CAROK: ular sarung terlalu cepat & lentur buat ditinju; cuma skill (sawit kecil) yang bisa memotong, peluang 35%, cooldown 7 detik
-     if(this.pt<(v.udT||0)||v.move!=='skill')continue;
-     if(o.udRoll==null)o.udRoll=Math.random()<.35;
-     if(!o.udRoll)continue;
-    }
+    if(sn&&v.move==='skill'&&this.pt<(v.udT||0))continue;
     let ok=false,pj=null;
-    if(!sn&&v.state==='attack'&&v.mdef&&BASIC.includes(v.move)&&v.mdef.hit){ // serangan dasar: kepala ular kena hitbox / ayunan saat dicambuk
+    if(v.state==='attack'&&v.mdef&&BASIC.includes(v.move)&&v.mdef.hit){ // serangan dasar: kepala ular kena hitbox / ayunan saat dicambuk
      const idx=v.frameIdx(),hb=v.hitbox();
      if(sn)ok=idx>=v.mdef.hit[0]-1&&idx<=v.mdef.hit[1]+1&&sn.hx>hb.x0-34&&sn.hx<hb.x1+34&&(GROUND-sn.hy)>hb.y0-34&&(GROUND-sn.hy)<hb.y1+34;
-     else ok=v.t<=18&&Math.abs(o.x-v.x)<=wh.rx[1]+20;
+     else ok=v.t<=26&&Math.abs(o.x-v.x)<=wh.rx[1]+30;
     }
     if(!ok&&v.state==='attack'&&v.move==='skill'){ // skill dasar: sawit kecil memotong sarung
-     if(wh)ok=v.t<=22&&Math.abs(o.x-v.x)<=wh.rx[1]+20;
-     else{const sp=v.def.moves.skill&&v.def.moves.skill.proj;if(sp)for(const p of this.projs)if(p.owner===v&&p.pd===sp&&p.life>0&&Math.hypot(sn.hx-p.x,(GROUND-sn.hy)-p.y)<46){ok=true;pj=p;break}}
+     if(wh)ok=v.t<=28&&Math.abs(o.x-v.x)<=wh.rx[1]+40;
+     else{const sp=v.def.moves.skill&&v.def.moves.skill.proj;if(sp)for(const p of this.projs)if(p.owner===v&&p.pd===sp&&p.life>0&&Math.hypot(sn.hx-p.x,(GROUND-sn.hy)-p.y)<60){ok=true;pj=p;break}}
     }
     if(!ok)continue;
     const dir=o.x>=v.x?1:-1,px=sn?sn.hx:(v.x+o.x)/2,py=sn?GROUND-sn.hy:55;
+    this.limpStart(o,sn?sn.hx:(o.x+v.x)/2,sn?sn.hy:GROUND-55);
     o.snake=null;o.hitDone=true;o.gotHit(dir,3.4,24); // sarung batal, Madura terguncang
     if(pj)pj.life=0;
-    if(sn)v.udT=this.pt+420;
+    if(sn&&v.move==='skill')v.udT=this.pt+240;
     v.en=Math.min(MAXEN,v.en+15);
     this.fx.push({k:'glow',x:px,y:py,t:0,max:20,r0:12,r1:70,c:'#fff3b0'});
     this.fx.push({k:'rays',x:px,y:py,t:0,max:18,n:20,r0:8,r1:90,c:'#ffd54a'});
@@ -2107,6 +2104,18 @@ const G={
   const tip=this.ribbon(pts,amp,0,11);
   if(tip&&sn.st!=='slash')this.crescent(tip);
  },
+ limpStart(o,hx,hy){
+  const a=Math.random()*Math.PI*2,sp=4+Math.random()*4;
+  (this.limp=this.limp||[]).push({o,x:hx,y:hy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,t:0,max:44,ph:Math.random()*6});
+ },
+ drawLimp(e){
+  const hp=e.o.handPos(),k=Math.min(1,e.t/24),cx=(hp.x+e.x)/2,cy=Math.min(GROUND-2,Math.max(hp.y,e.y)+14+34*k),pts=[];
+  for(let i=0;i<=16;i++){const u=i/16,v=1-u;pts.push({x:v*v*hp.x+2*u*v*cx+u*u*e.x,y:v*v*hp.y+2*u*v*cy+u*u*e.y})}
+  ctx.save();ctx.globalAlpha=Math.min(1,(e.max-e.t)/12);
+  const tip=this.ribbon(pts,13*(1-e.t/e.max)+2,e.ph,11);
+  if(tip&&e.t<e.max*.6)this.crescent(tip);
+  ctx.restore();
+ },
  drawParry(f){
   const pr=f.parry,hp=f.handPos(),k=pr.t<=7?Math.min(1,(pr.t+1)/5):Math.max(0,1-(pr.t-7)/9);
   if(k<=.02)return;
@@ -2391,6 +2400,15 @@ const G={
   this.projs=this.projs.filter(p=>p.life>0);
   for(const s of this.sparks)s.t++;this.sparks=this.sparks.filter(s=>s.t<10);
   for(const e of this.fx)e.t++;
+  if(this.limp){
+   for(const l of this.limp){
+    l.t++;l.vx*=.95;l.vy+=.32;l.x+=l.vx;l.y+=l.vy;
+    if(l.y>GROUND-3){l.y=GROUND-3;l.vy*=-.3;l.vx*=.7}
+    const hp=l.o.handPos(),dx=l.x-hp.x,dy=l.y-hp.y,dd=Math.hypot(dx,dy);
+    if(dd>260){l.x=hp.x+dx/dd*260;l.y=hp.y+dy/dd*260}
+   }
+   this.limp=this.limp.filter(l=>l.t<l.max);
+  }
   this.fx=this.fx.filter(e=>e.t<e.max);
   for(const f of all){f.hpShow+=(f.hp-f.hpShow)*.08;if(live&&f.hp>0)f.en=Math.min(MAXEN,f.en+.07)}
   if(this.phase==='fight'){
@@ -2584,6 +2602,7 @@ const G={
   this.drawSummons(ctx);
   for(const f of[this.p1,...this.allies,...this.enemies])f.draw(ctx);
   for(const f of[this.p1,...this.allies,...this.enemies])if(f.snake&&f.snake.st!=='done')this.drawSnake(f);
+  if(this.limp)for(const l of this.limp)this.drawLimp(l);
   for(const f of[this.p1,...this.allies,...this.enemies])if(f.parry)this.drawParry(f);
   for(const f of[this.p1,...this.allies,...this.enemies])if(f.state==='attack'&&f.mdef&&(f.mdef.sarung||f.mdef.pull)&&!f.mdef.snake&&!f.parry&&!f.hitDone&&f.mdef.hit&&f.frameIdx()<=f.mdef.hit[1]+1){
    const m=f.mdef,hp=f.handPos(),L=(m.sarung?460:m.rx[1])*(f.y>0?.8:1),gy=f.y>0?GROUND-36:hp.y,pr=Math.min(1,f.t/(m.sarung?16:9)),e1=1-Math.pow(1-pr,2);
