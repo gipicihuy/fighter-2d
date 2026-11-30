@@ -2589,7 +2589,10 @@
       const p1En = document.getElementById('ui-hud-p1-en');
       const p1Name = document.getElementById('ui-hud-p1-name');
 
-      if (p1Live) p1Live.style.width = p1HpPct + '%';
+      if (p1Live) {
+        p1Live.style.width = p1HpPct + '%';
+        p1Live.className = 'ui-hud-hp-live' + (p1HpPct <= 25 ? ' is-low' : (p1HpPct <= 50 ? ' is-mid' : ''));
+      }
       if (p1Ghost) p1Ghost.style.width = p1GhostPct + '%';
       if (p1Rec) {
         const p1RecPct = (global.COMBAT && global.COMBAT.heal && global.COMBAT.heal.mode !== 'off' && p1.recHp > 0.5)
@@ -2665,7 +2668,10 @@
         const p2En = document.getElementById('ui-hud-p2-en');
         const p2Name = document.getElementById('ui-hud-p2-name');
 
-        if (p2Live) p2Live.style.width = p2HpPct + '%';
+        if (p2Live) {
+          p2Live.style.width = p2HpPct + '%';
+          p2Live.className = 'ui-hud-hp-live' + (p2HpPct <= 25 ? ' is-low' : (p2HpPct <= 50 ? ' is-mid' : ''));
+        }
         if (p2Ghost) p2Ghost.style.width = p2GhostPct + '%';
         if (p2Rec) {
           const p2RecPct = (global.COMBAT && global.COMBAT.heal && global.COMBAT.heal.mode !== 'off' && p2.recHp > 0.5)

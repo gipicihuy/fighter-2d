@@ -2382,12 +2382,16 @@
 
 .ui-hud-hp-box {
   width: 100%;
-  height: 16px;
-  background: rgba(12, 15, 23, 0.85);
+  height: 22px;
+  background: rgba(12, 15, 23, 0.88);
   border: 1px solid var(--line-hi);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   position: relative;
   overflow: hidden;
+}
+@media (max-width: 520px) {
+  .ui-hud-hp-box { height: 17px; }
 }
 
 .ui-hud-p2-side .ui-hud-hp-box {
@@ -2410,7 +2414,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  background: rgba(232, 226, 136, 0.78);
+  background: repeating-linear-gradient(-45deg, rgba(232, 226, 136, 0.82) 0 4px, rgba(185, 175, 80, 0.65) 4px 8px);
   width: 0%;
   transition: width 80ms linear;
 }
@@ -2489,8 +2493,21 @@
   top: 0;
   bottom: 0;
   background: linear-gradient(90deg, #2ecc71, #5ee06a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   width: 100%;
   transition: width 60ms linear;
+}
+.ui-hud-hp-live.is-mid { background: linear-gradient(90deg, #d99b16, #f1c232); }
+.ui-hud-hp-live.is-low { background: linear-gradient(90deg, #c0392b, #e8453c); animation: uiPulse 650ms ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-hud-medkit.is-low,
+  .ui-hud-medkit.is-cast,
+  .ui-hud-en-st.is-ult,
+  .ui-hud-hp-live.is-low,
+  .ui-hud-timer.is-danger {
+    animation: none !important;
+  }
 }
 
 .ui-hud-p1-side .ui-hud-hp-live { left: 0; }
