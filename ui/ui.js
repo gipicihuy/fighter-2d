@@ -468,27 +468,27 @@
 
           <nav class="mm-menu-list" aria-label="Menu Utama">
             <button class="mm-btn is-selected" id="ui-btn-play" data-idx="0">
-              <span><em class="mm-num">01</em>BERTANDING</span>
+              <span>BERTANDING</span>
               <span class="mm-chev" aria-hidden="true">▶▶</span>
             </button>
             <button class="mm-btn" id="ui-btn-training" data-idx="1">
-              <span><em class="mm-num">02</em>LATIHAN</span>
+              <span>LATIHAN</span>
               <span class="mm-chev" aria-hidden="true">▶▶</span>
             </button>
             <button class="mm-btn is-disabled" aria-disabled="true" tabindex="-1">
-              <span><em class="mm-num">03</em>MODE CERITA</span>
+              <span>MODE CERITA</span>
               <span class="mm-badge-disabled">SEGERA</span>
             </button>
             <button class="mm-btn" id="ui-btn-versus-quick" data-idx="2">
-              <span><em class="mm-num">04</em>VERSUS 1V1</span>
+              <span>VERSUS 1V1</span>
               <span class="mm-chev" aria-hidden="true">▶▶</span>
             </button>
             <button class="mm-btn" id="ui-btn-settings" data-idx="3">
-              <span><em class="mm-num">05</em>PENGATURAN</span>
+              <span>PENGATURAN</span>
               <span class="mm-chev" aria-hidden="true">▶▶</span>
             </button>
             <button class="mm-btn" id="ui-btn-credits" data-idx="4">
-              <span><em class="mm-num">06</em>KREDIT</span>
+              <span>KREDIT</span>
               <span class="mm-chev" aria-hidden="true">▶▶</span>
             </button>
           </nav>

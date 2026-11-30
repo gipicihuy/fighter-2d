@@ -817,10 +817,12 @@
   color: var(--m-white);
   font-family: var(--font-ui);
   font-size: clamp(18px, 2.6vh, 28px);
-  font-weight: 800;
+  font-weight: 900;
   font-style: italic;
   text-transform: uppercase;
   letter-spacing: 1.5px;
+  -webkit-text-stroke: 0.7px currentColor;
+  paint-order: stroke fill;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -847,14 +849,6 @@
   transform: skewX(12deg);
   display: inline-flex;
   align-items: center;
-}
-#screen-main .mm-num {
-  font-family: monospace;
-  font-style: normal;
-  font-size: clamp(11px, 1.3vh, 12px);
-  font-weight: 700;
-  opacity: 0.55;
-  margin-right: 12px;
 }
 #screen-main .mm-chev {
   font-size: 0.7em;
