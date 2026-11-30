@@ -517,8 +517,9 @@ class Bot{
  get(me,foe,G){
   const I=this.I,L=this.lv;I.attack=null;I.dash=0;I.heal=0;if(this.cCd>0)this.cCd--;
   if(me.state==='heal'){
-   const danger=Math.abs(foe.x-me.x)<125&&foe.state==='attack';
-   if(!danger){I.left=I.right=I.up=I.down=0;I.heal=1;return I}
+   const danger=(Math.abs(foe.x-me.x)<95&&foe.state==='attack')||(this.lvName==='hard'&&G.projs.some(p=>p.owner!==me&&G.opps(me).includes(p.owner)&&Math.abs(p.x-me.x)<85&&((p.vx>0)===(me.x>p.x))));
+   if(!danger){I.left=I.right=I.up=I.down=0;return I}
+   I.up=1;return I;
   }
   if(me.state==='hit'&&me.combo>=2&&me.en>=BURSTC&&!me.drain&&me.burstCd<=0&&Math.random()<L.dodge*.05){I.left=I.right=I.up=I.down=0;I.attack='ult';return I}
   if(me.state==='hit'&&me.def.dash&&!me.drain){I.left=I.right=I.up=I.down=0;if(Math.random()<.12)I.dash=1;return I}
@@ -634,8 +635,15 @@ class Bot{
    if(this.zone==null)this.zone=rnd()<.75;
    if(this.zone){this.timer=15;return I}
   }else this.zone=null;
+  const incProj=G.projs.some(p=>p.owner!==me&&G.opps(me).includes(p.owner)&&Math.abs(p.x-me.x)<200&&((p.vx>0)===(me.x>p.x)));
+  if(COMBAT.heal.mode==='full'&&me.hp<45&&HealSys.canChannel(me)&&(me.state==='idle'||me.state==='walk')&&!incProj&&foe.state!=='attack'){
+   const safeMom=d>200||foe.state==='down'||foe.stun>15;
+   const mobBusy=me.side===2&&G.enemies.length>=3&&G.enemies.some(e=>e!==me&&e.state==='heal');
+   if(!mobBusy&&(safeMom||(this.lvName==='easy'&&d>110))&&rnd()<(this.lvName==='hard'?.45:(this.lvName==='normal'?.22:.08))){
+    I.left=I.right=I.up=I.down=0;I.heal=1;this.timer=10;return I;
+   }
+  }
   if(d>160){
-   if(COMBAT.heal.mode==='full'&&me.y===0&&(me.state==='idle'||me.state==='walk')&&me.hp<40&&me.healCd<=0&&me.healUses<COMBAT.heal.channel.maxPerRound&&me.en>=COMBAT.heal.channel.cost&&(d>220||foe.state==='down'||foe.stun>15)&&foe.state!=='attack'&&rnd()<(this.lvName==='hard'?.35:(this.lvName==='normal'?.18:.03))){I.heal=1;this.timer=10;return I}
    if(G.drops&&G.drops.length>0&&me.hp<65&&d>120){
     const dr=G.drops[0];I[dr.x>me.x?'right':'left']=1;this.timer=10;return I;
    }
@@ -3106,9 +3114,12 @@ const G={
    ctx.fillStyle=f.en>=ULTC&&((this.pt>>3)&1)?'#ffd54a':'#4fc3ff';ctx.fillRect(right?x+w-ew:x,24,ew,4);ctx.fillStyle='#fff';ctx.fillRect(right?x+w-w*ULTC/MAXEN:x+w*ULTC/MAXEN,23,1,6);
    if(f.gm<99){const gw=w*.6,gx=right?x+w-gw:x,g=gw*Math.max(0,f.gm)/100;ctx.fillStyle='#000a';ctx.fillRect(gx-1,30,gw+2,4);ctx.fillStyle=f.gm<30?'#ff5c3c':'#ffd27a';ctx.fillRect(right?x+w-g:x,31,g,2)}
    if(COMBAT.heal.mode==='full'){
-    const hx=right?x+w-22:x,rem=Math.max(0,f.medkitCharges||0);
-    ctx.fillStyle=rem>0&&f.healCd<=0&&f.hp<MAXHP*COMBAT.heal.medkit.maxHpToUse?'#5ee06a':'#778';
-    ctx.font='bold 7px monospace';ctx.textAlign='left';ctx.fillText('✚×'+rem,hx,38);
+    const hx=right?x+w-42:x+22,rem=Math.max(0,f.medkitCharges||0),rdy=HealSys.canChannel(f);
+    const lowBlink=!right&&f.hp<40&&rdy&&((this.pt>>4)&1);
+    ctx.fillStyle=lowBlink?'#ffffff':(rdy?'#5ee06a':'#778');
+    ctx.font='bold 7px monospace';ctx.textAlign='left';
+    const cdTxt=f.healCd>0?' '+Math.ceil(f.healCd/60)+'s':(!right&&rem>0?' [H]':'');
+    ctx.fillText('✚×'+rem+cdTxt,hx,38);
    }
    ctx.font='bold 8px monospace';ctx.fillStyle='#fff';ctx.textAlign=right?'right':'left';ctx.fillText(f.label,right?x+w:x,9);
    if(f.en>=ULTC&&((this.pt>>3)&1)){ctx.fillStyle='#ffd54a';ctx.fillText('ULT READY!',right?x+w:x,43)}
