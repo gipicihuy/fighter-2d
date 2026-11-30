@@ -2382,6 +2382,17 @@
 .ui-hud-p1-side .ui-hud-hp-ghost { left: 0; }
 .ui-hud-p2-side .ui-hud-hp-ghost { right: 0; }
 
+.ui-hud-hp-rec {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(232, 226, 136, 0.78);
+  width: 0%;
+  transition: width 80ms linear;
+}
+.ui-hud-p1-side .ui-hud-hp-rec { left: 0; }
+.ui-hud-p2-side .ui-hud-hp-rec { right: 0; }
+
 .ui-hud-hp-live {
   position: absolute;
   top: 0;

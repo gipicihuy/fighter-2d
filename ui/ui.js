@@ -21,7 +21,11 @@
     touchSize: 'medium', // small | medium | large
     touchOpacity: 72,
     touchHanded: 'right', // right | left
-    haptics: true
+    haptics: true,
+    dmgNumbers: 'full', // off | simple | full
+    healMode: 'full', // off | recoverable | full
+    healDrops: true,
+    debugOverlay: false
   };
 
   const DEFAULT_SESSION = {
@@ -171,6 +175,16 @@
         global.resize();
       }
 
+      // Combat Overhaul settings sync
+      if (global.COMBAT) {
+        if (global.COMBAT.dmgNumbers) global.COMBAT.dmgNumbers.mode = this.settings.dmgNumbers || 'full';
+        if (global.COMBAT.heal) {
+          global.COMBAT.heal.mode = this.settings.healMode || 'full';
+          if (global.COMBAT.heal.drops) global.COMBAT.heal.drops.enabled = this.settings.healDrops !== false;
+        }
+        if (global.COMBAT.debug) global.COMBAT.debug.show = !!this.settings.debugOverlay;
+      }
+
       // Touchpad controls styling
       const pad = document.getElementById('pad');
       if (pad) {
@@ -211,6 +225,7 @@
               </div>
               <div class="ui-hud-hp-box">
                 <div class="ui-hud-hp-ghost" id="ui-hud-p1-ghost"></div>
+                <div class="ui-hud-hp-rec" id="ui-hud-p1-rec"></div>
                 <div class="ui-hud-hp-live" id="ui-hud-p1-live"></div>
               </div>
               <div class="ui-hud-en-box">
@@ -241,6 +256,7 @@
               </div>
               <div class="ui-hud-hp-box">
                 <div class="ui-hud-hp-ghost" id="ui-hud-p2-ghost"></div>
+                <div class="ui-hud-hp-rec" id="ui-hud-p2-rec"></div>
                 <div class="ui-hud-hp-live" id="ui-hud-p2-live"></div>
               </div>
               <div class="ui-hud-en-box">
@@ -1454,6 +1470,40 @@
           </div>
 
           <div class="ui-setting-group">
+            <h3 class="ui-setting-group-title">PERTARUNGAN & HEAL</h3>
+            <div class="ui-setting-row">
+              <span>Angka Damage</span>
+              <div class="ui-tab-segmented" id="ui-set-dmg-tabs">
+                <button class="ui-tab-btn" data-dmg="off">MATI</button>
+                <button class="ui-tab-btn" data-dmg="simple">SEDERHANA</button>
+                <button class="ui-tab-btn is-active" data-dmg="full">LENGKAP</button>
+              </div>
+            </div>
+            <div class="ui-setting-row">
+              <span>Sistem Heal</span>
+              <div class="ui-tab-segmented" id="ui-set-heal-tabs">
+                <button class="ui-tab-btn" data-heal="off">MATI</button>
+                <button class="ui-tab-btn" data-heal="recoverable">RECOVERABLE</button>
+                <button class="ui-tab-btn is-active" data-heal="full">PENUH</button>
+              </div>
+            </div>
+            <div class="ui-setting-row">
+              <span>Item Pemulih (Mode Pasukan)</span>
+              <div class="ui-tab-segmented" id="ui-set-drop-tabs">
+                <button class="ui-tab-btn" data-drop="off">MATI</button>
+                <button class="ui-tab-btn is-active" data-drop="on">HIDUP</button>
+              </div>
+            </div>
+            <div class="ui-setting-row">
+              <span>Overlay Debug (F3)</span>
+              <div class="ui-tab-segmented" id="ui-set-dbg-tabs">
+                <button class="ui-tab-btn is-active" data-dbg="off">MATI</button>
+                <button class="ui-tab-btn" data-dbg="on">HIDUP</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ui-setting-group">
             <h3 class="ui-setting-group-title">KONTROL KEYBOARD (BAWAAN)</h3>
             <table class="ui-key-table">
               <tr><th>Aksi</th><th>Tombol</th><th>Fungsi</th></tr>
@@ -1463,6 +1513,8 @@
               <tr><td>Serangan Berat</td><td><span class="ui-key-badge">L</span></td><td>Pukulan Keras</td></tr>
               <tr><td>Skill Karakter</td><td><span class="ui-key-badge">U</span></td><td>Jurus Khusus (20 EN)</td></tr>
               <tr><td>Jurus Pamungkas (ULT)</td><td><span class="ui-key-badge">I</span></td><td>Ultimate (50 EN)</td></tr>
+              <tr><td>Tangkap (Throw)</td><td><span class="ui-key-badge">G</span> / <span class="ui-key-badge">J+K</span></td><td>Tembus Blok</td></tr>
+              <tr><td>Heal (Tahan)</td><td><span class="ui-key-badge">H</span></td><td>Pulih +18 HP (30 EN)</td></tr>
               <tr><td>Burst Tangkisan</td><td><span class="ui-key-badge">O</span></td><td>Lepas Combo</td></tr>
             </table>
           </div>
@@ -1509,6 +1561,23 @@
           self.saveSettings();
         };
       });
+
+      const bindTabs = (sel, attr, prop, mapVal) => {
+        qa(sSettings, sel + ' .ui-tab-btn').forEach(btn => {
+          const v = mapVal ? mapVal(btn.getAttribute(attr)) : btn.getAttribute(attr);
+          btn.classList.toggle('is-active', self.settings[prop] === v);
+          btn.onclick = () => {
+            qa(sSettings, sel + ' .ui-tab-btn').forEach(b => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            self.settings[prop] = v;
+            self.saveSettings();
+          };
+        });
+      };
+      bindTabs('#ui-set-dmg-tabs', 'data-dmg', 'dmgNumbers');
+      bindTabs('#ui-set-heal-tabs', 'data-heal', 'healMode');
+      bindTabs('#ui-set-drop-tabs', 'data-drop', 'healDrops', v => v === 'on');
+      bindTabs('#ui-set-dbg-tabs', 'data-dbg', 'debugOverlay', v => v === 'on');
 
       on(sSettings, '#ui-btn-reset-settings', () => {
         Object.assign(self.settings, DEFAULT_SETTINGS);
@@ -2468,11 +2537,17 @@
 
       const p1Live = document.getElementById('ui-hud-p1-live');
       const p1Ghost = document.getElementById('ui-hud-p1-ghost');
+      const p1Rec = document.getElementById('ui-hud-p1-rec');
       const p1En = document.getElementById('ui-hud-p1-en');
       const p1Name = document.getElementById('ui-hud-p1-name');
 
       if (p1Live) p1Live.style.width = p1HpPct + '%';
       if (p1Ghost) p1Ghost.style.width = p1GhostPct + '%';
+      if (p1Rec) {
+        const p1RecPct = (global.COMBAT && global.COMBAT.heal && global.COMBAT.heal.mode !== 'off' && p1.recHp > 0.5)
+          ? Math.min(100, Math.max(0, (p1.hp + p1.recHp) / global.MAXHP) * 100) : 0;
+        p1Rec.style.width = p1RecPct + '%';
+      }
       if (p1En) p1En.style.width = p1EnPct + '%';
       if (p1Name) p1Name.textContent = p1.label || 'P1';
 
@@ -2484,11 +2559,17 @@
 
         const p2Live = document.getElementById('ui-hud-p2-live');
         const p2Ghost = document.getElementById('ui-hud-p2-ghost');
+        const p2Rec = document.getElementById('ui-hud-p2-rec');
         const p2En = document.getElementById('ui-hud-p2-en');
         const p2Name = document.getElementById('ui-hud-p2-name');
 
         if (p2Live) p2Live.style.width = p2HpPct + '%';
         if (p2Ghost) p2Ghost.style.width = p2GhostPct + '%';
+        if (p2Rec) {
+          const p2RecPct = (global.COMBAT && global.COMBAT.heal && global.COMBAT.heal.mode !== 'off' && p2.recHp > 0.5)
+            ? Math.min(100, Math.max(0, (p2.hp + p2.recHp) / global.MAXHP) * 100) : 0;
+          p2Rec.style.width = p2RecPct + '%';
+        }
         if (p2En) p2En.style.width = p2EnPct + '%';
         if (p2Name) p2Name.textContent = p2.label || 'CPU';
       }
