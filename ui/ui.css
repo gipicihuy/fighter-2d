@@ -2455,6 +2455,23 @@
   line-height: 1;
 }
 
+.ui-hud-timer.is-infinite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 38px;
+}
+.ui-hud-inf {
+  width: 52px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .ui-hud-timer.is-danger {
   color: var(--bad);
   animation: uiPulse 600ms infinite ease-in-out;

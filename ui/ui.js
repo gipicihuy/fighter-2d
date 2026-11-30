@@ -2447,7 +2447,9 @@
       const enemyN = isMany ? Math.max(1, Math.min(10, s.n | 0 || 1)) : 1;
       const teamT = isMany ? Math.max(1, Math.min(10, s.t | 0 || 1)) : 1;
       if (global.G && typeof global.G.begin === 'function') {
-        global.G.begin(s.p1, s.cpu, s.level, enemyN, teamT);
+        // Latihan = tanpa batas waktu (opsi noTimer default aktif); mode lain selalu pakai timer ronde
+        const noTimer = s.mode === 'training' && !(s.trainingOpts && s.trainingOpts.noTimer === false);
+        global.G.begin(s.p1, s.cpu, s.level, enemyN, teamT, { noTimer });
       }
       this.renderPortraitToCanvas(document.getElementById('ui-hud-p1-avatar'), s.p1);
       this.renderPortraitToCanvas(document.getElementById('ui-hud-p2-avatar'), s.cpu);
@@ -2494,10 +2496,26 @@
       // Timer
       const timerEl = document.getElementById('ui-hud-timer');
       if (timerEl) {
-        const sec = Math.ceil(g.timer / 60);
-        timerEl.textContent = sec;
-        if (sec <= 10) timerEl.classList.add('is-danger');
-        else timerEl.classList.remove('is-danger');
+        if (g.noTimer) {
+          // Waktu tak terbatas: tampilkan ikon infinity (SVG), bukan angka
+          if (timerEl.dataset.inf !== '1') {
+            timerEl.dataset.inf = '1';
+            timerEl.classList.add('is-infinite');
+            timerEl.setAttribute('aria-label', 'Waktu tak terbatas');
+            timerEl.innerHTML = '<svg class="ui-hud-inf" viewBox="0 0 48 24" aria-hidden="true"><path d="M24 12C20 6 16 4 12 4a8 8 0 0 0 0 16c4 0 8-2 12-8s8-8 12-8a8 8 0 0 1 0 16c-4 0-8-2-12-8z"/></svg>';
+          }
+          timerEl.classList.remove('is-danger');
+        } else {
+          if (timerEl.dataset.inf === '1') {
+            timerEl.dataset.inf = '';
+            timerEl.classList.remove('is-infinite');
+            timerEl.removeAttribute('aria-label');
+          }
+          const sec = Math.ceil(g.timer / 60);
+          timerEl.textContent = sec;
+          if (sec <= 10) timerEl.classList.add('is-danger');
+          else timerEl.classList.remove('is-danger');
+        }
       }
 
       // Round Pips

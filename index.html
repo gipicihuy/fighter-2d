@@ -1426,8 +1426,8 @@ const CLASH_MODES = {
 const G={
  phase:'menu',p1:null,p2:null,projs:[],sparks:[],stop:0,shake:0,freeze:0,freezeOwner:null,freezeMax:50,flash:0,flashMaxA:0,flashMaxT:5,glare:0,glareA:0,glareMax:1,clashT:0,clashSlow:null,cshake:null,camPunch:0,camPunchTarget:0,camPunchT:0,clashPt:null,impactFrame:0,impactPt:null,antSndLast:0,round:1,pt:0,koT:0,timer:0,winner:null,msg:'',koFx:null,lastKO:null,fadeIn:0,summons:[],focus:null,
  chars:{},fx:[],limp:[],interp:false,alpha:1,enemies:[],allies:[],camX:0,camOX:0,camZ:.9,camOZ:.9,camView:{x:0,w:W},
- begin(p1id,bid,level,n,t){
-  SND.stopKO();this.koFx=null;
+ begin(p1id,bid,level,n,t,opts){
+  SND.stopKO();this.koFx=null;this.noTimer=!!(opts&&opts.noTimer); // mode Latihan: waktu tak terbatas, ronde hanya berakhir kalau ada yang K.O.
   const mk=(id,ctrl,label)=>{const c=this.chars[id];return new Fighter(id,c.def,c.atlas,c.img,label,ctrl)};
   this.p1=mk(p1id,PlayerInput,SHORT[p1id]||p1id.toUpperCase());
   const nn=Math.max(1,Math.min(10,n||1)),tt=Math.max(1,Math.min(10,t||1));
@@ -2448,7 +2448,7 @@ const G={
   for(const f of all){f.hpShow+=(f.hp-f.hpShow)*.08;if(live&&f.hp>0)f.en=Math.min(MAXEN,f.en+.07)}
   if(this.phase==='fight'){
    const tm=this.team(),alive=this.enemies.find(e=>e.hp>0),tAlive=tm.find(f=>f.hp>0),sum=l=>l.reduce((t,e)=>t+Math.max(0,e.hp),0)/l.length,ehp=sum(this.enemies),thp=sum(tm);
-   if(--this.timer<=0){this.timer=0;this.endRound(thp===ehp?null:(thp>ehp?(tAlive||a):(alive||b)))}
+   if(!this.noTimer&&--this.timer<=0){this.timer=0;this.endRound(thp===ehp?null:(thp>ehp?(tAlive||a):(alive||b)))}
    else if(!tAlive||!alive)this.endRound(tAlive||alive||null);
   }else if(this.phase==='ko'){
    this.koT++;
