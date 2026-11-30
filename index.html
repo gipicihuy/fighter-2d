@@ -668,6 +668,83 @@ class Bot{
  }
 }
 
+const HpBarFx={
+ lastFull:0,lastMini:0,
+ draw(ctx,camR,VWr,Zr){
+  this.lastFull=0;this.lastMini=0;
+  if(COMBAT.hpBar.mode==='off'||G.koFx||!G.p1)return;
+  const p1=G.p1,al=G.allies,en=G.enemies;
+  const total=1+al.length+en.length;
+  let nearE=null,minD=1e9;
+  for(let i=0;i<en.length;i++){
+   const e=en[i];if(e.hp<=0)continue;
+   const d=Math.abs(e.x-p1.x);if(d<minD){minD=d;nearE=e}
+  }
+  const allFull=COMBAT.hpBar.mode==='all'||(COMBAT.hpBar.mode==='auto'&&total<=COMBAT.hpBar.lodMax);
+  const k=G.interp?G.alpha:1,zComp=Math.max(COMBAT.hpBar.minScale,1/Math.max(.45,Math.min(1.05,Zr)));
+  const camTop=(-GROUND*(1-Zr)+18)/Zr;
+  const drawOne=(f)=>{
+   if(f.hp<=0)return;
+   const px=f.ox+(f.x-f.ox)*k,fy=f.oy+(f.y-f.oy)*k;
+   if(px<camR-50||px>camR+VWr+50)return;
+   const sc=f.def.sc||1,hy=Math.max(camTop,GROUND-fy-102*sc);
+   const isFull=allFull||f===p1||f===nearE||(G.pt-f.lastHitAt)<=COMBAT.hpBar.hitShow||(f.hp/MAXHP)<.3;
+   if(isFull)this.lastFull++;else this.lastMini++;
+   const pct=Math.max(0,Math.min(1,f.hp/MAXHP)),pd=Math.max(0,Math.min(1,f.hpShow/MAXHP));
+   const teamC=f.side===1?'#4fc3ff':'#ff5c5c';
+   ctx.save();
+   ctx.translate(px,hy);
+   ctx.scale(zComp,zComp);
+   if(!isFull){
+    const w=34,h=3,x0=-17;
+    ctx.fillStyle='#080a10cc';ctx.fillRect(x0-1,-1,w+2,h+2);
+    ctx.fillStyle=teamC;ctx.fillRect(x0-1,-1,2,h+2);
+    ctx.fillStyle=pct>.5?'#5ee06a':(pct>.25?'#f1c232':'#e8453c');
+    ctx.fillRect(x0,0,w*pct,h);
+    ctx.restore();return;
+   }
+   const w=54,h=6,x0=-27;
+   ctx.fillStyle='#080a10dd';ctx.fillRect(x0-1,-1,w+2,h+2);
+   ctx.fillStyle=teamC;ctx.fillRect(x0-1,-1,w+2,1);
+   ctx.fillStyle='#e8e8e8';ctx.fillRect(x0,0,w*pd,h);
+   if(COMBAT.heal.mode!=='off'&&f.recHp>.5){
+    const pr=Math.min(1,(f.hp+f.recHp)/MAXHP);
+    ctx.fillStyle='#e8e288';ctx.fillRect(x0,0,w*pr,h);
+   }
+   const low=(pct<.25&&((G.pt>>3)&1));
+   ctx.fillStyle=low?'#ff7670':(pct>.5?'#5ee06a':(pct>.25?'#f1c232':'#e8453c'));
+   ctx.fillRect(x0,0,w*pct,h);
+   if(f.state==='heal'){
+    const prC=Math.min(1,f.healT/COMBAT.heal.medkit.castTicks);
+    ctx.fillStyle='rgba(142,255,154,.75)';ctx.fillRect(x0,0,w*Math.min(1,pct+prC*.3),2);
+   }
+   if(f.hpFlashT>0){ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(x0,0,w*pct,h)}
+   ctx.fillStyle='rgba(0,0,0,.45)';
+   const seg=COMBAT.hpBar.segEvery||25;
+   for(let v=seg;v<MAXHP;v+=seg){ctx.fillRect(x0+w*(v/MAXHP),0,1,h)}
+   if(f===p1){
+    ctx.fillStyle='#4fc3ff';ctx.fillRect(x0,h+1,w*(f.en/MAXEN),1.8);
+    ctx.fillStyle='#ffd27a';ctx.fillRect(x0,h+3,w*(Math.max(0,f.gm)/100),1.2);
+    ctx.fillStyle='#ffd54a';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-3.5,-17);ctx.lineTo(3.5,-17);ctx.closePath();ctx.fill();
+   }
+   ctx.textAlign='center';ctx.lineJoin='round';
+   if(COMBAT.hpBar.number){
+    const num=Math.max(1,Math.ceil(f.hpNumShow||f.hp));
+    const txt=num+'/'+MAXHP;
+    ctx.font='bold 7px monospace';ctx.lineWidth=2.4;ctx.strokeStyle='#080a10';
+    ctx.strokeText(txt,0,-3);ctx.fillStyle=f.hpFlashT>0?'#ffffff':'#f4f7ff';ctx.fillText(txt,0,-3);
+   }else{
+    ctx.font='bold 6px monospace';ctx.lineWidth=2;ctx.strokeStyle='#080a10';
+    ctx.strokeText(f.label,0,-3);ctx.fillStyle='#fff';ctx.fillText(f.label,0,-3);
+   }
+   ctx.restore();
+  };
+  drawOne(p1);
+  for(let i=0;i<al.length;i++)drawOne(al[i]);
+  for(let i=0;i<en.length;i++)drawOne(en[i]);
+ }
+};
+
 const HealSys={
  onDamage(f,dmg,kind){
   if(COMBAT.heal.mode==='off'||dmg<=0)return;
@@ -3056,6 +3133,7 @@ const G={
    const dh=f.hp-f.lastHp;
    if(dh<=-.5){
     const dmg=Math.round(-dh),kind=f.lastHitKind||'normal';
+    f.hpFlashT=3;f.lastHitAt=this.pt;
     DmgFx.spawn(f,dmg,kind);
     HealSys.onDamage(f,dmg,kind);
     if(f.combo>=1){f.comboDmg+=dmg;f.lastComboHits=f.combo;f.comboShowT=60}
@@ -3070,7 +3148,7 @@ const G={
   }
   if(live)HealSys.stepDrops(all);
   DmgFx.tick();
-  for(const f of all){f.hpShow+=(f.hp-f.hpShow)*.08;if(live&&f.hp>0&&f.state!=='heal')f.en=Math.min(MAXEN,f.en+.07)}
+  for(const f of all){f.hpShow+=(f.hp-f.hpShow)*.08;const nd=f.hp-f.hpNumShow;f.hpNumShow=Math.abs(nd)<.2?f.hp:(f.hpNumShow+nd*.25);if(live&&f.hp>0&&f.state!=='heal')f.en=Math.min(MAXEN,f.en+.07)}
   if(this.phase==='fight'){
    const tm=this.team(),alive=this.enemies.find(e=>e.hp>0),tAlive=tm.find(f=>f.hp>0),sum=l=>l.reduce((t,e)=>t+Math.max(0,e.hp),0)/l.length,ehp=sum(this.enemies),thp=sum(tm);
    if(!this.noTimer&&--this.timer<=0){this.timer=0;this.endRound(thp===ehp?null:(thp>ehp?(tAlive||a):(alive||b)))}
@@ -3582,6 +3660,7 @@ const G={
   }
   for(const s of this.sparks){const r=3+s.t*1.6,y=GROUND-s.y;ctx.strokeStyle=s.c;ctx.lineWidth=2;ctx.globalAlpha=1-s.t/10;
    ctx.beginPath();for(let i=0;i<8;i++){const an=i*Math.PI/4;ctx.moveTo(s.x+Math.cos(an)*r*.5,y+Math.sin(an)*r*.5);ctx.lineTo(s.x+Math.cos(an)*r,y+Math.sin(an)*r)}ctx.stroke();ctx.globalAlpha=1}
+  HpBarFx.draw(ctx,camR,VWr,Zr);
   DmgFx.draw(ctx,camR,VWr,Zr);
   if(COMBAT.dmgNumbers.mode==='full'){
    const zComp=1/Math.max(.55,Math.min(1.05,Zr));
@@ -3744,6 +3823,6 @@ resize();requestAnimationFrame(loop);boot();
 window.FIGHTER=G; // untuk debug
 // UI-BRIDGE: const/let di script klasik TIDAK jadi properti window, padahal ui/ui.js mengaksesnya lewat window (global.G, global.SND, ...).
 // Tanpa ini: grid karakter kosong, G.begin tak pernah dipanggil, suara/pause/setelan grafis tak tersambung. Hanya mengekspos referensi, tidak mengubah logika.
-Object.assign(window,{G,SND,SHORT,CHARDEF,LEVELS,MAXHP,MAXEN,ULTC,buf,codes,touch,COMBAT,DmgFx,HealSys});
+Object.assign(window,{G,SND,SHORT,CHARDEF,LEVELS,MAXHP,MAXEN,ULTC,buf,codes,touch,COMBAT,DmgFx,HealSys,HpBarFx});
 Object.defineProperty(window,'SCAP',{get(){return SCAP},set(v){SCAP=v},configurable:true});
 </script>
