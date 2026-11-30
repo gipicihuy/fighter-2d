@@ -3744,8 +3744,8 @@ const G={
     ctx.fillText((i===0?'P1 ':'P2 ')+f.state+' f:'+f.t+(md?' ('+md.startup+'/'+md.active+'/'+md.recovery+')':''),x+4,y+10);
     ctx.fillStyle='#eee';
     ctx.fillText('adv:'+(f.lastFrameAdv>=0?'+':'')+f.lastFrameAdv+' cmb:'+f.combo+' scl:'+Math.round(Math.max(.4,1-.12*f.combo)*100)+'%',x+4,y+21);
-    ctx.fillText('gm:'+Math.round(f.gm)+' rec:'+f.recHp.toFixed(1)+' hCd:'+Math.ceil(f.healCd/60)+'s',x+4,y+32);
-    ctx.fillText('pool:'+DmgFx.activeCount()+'/'+DmgFx.pool.length+' jg:'+f.juggleHits,x+4,y+43);
+    ctx.fillText('gm:'+Math.round(f.gm)+' rec:'+f.recHp.toFixed(1)+' mk:'+f.medkitCharges+' cd:'+Math.ceil(f.healCd/60)+'s'+(f.state==='heal'?' '+f.healT+'/'+COMBAT.heal.medkit.castTicks:''),x+4,y+32);
+    ctx.fillText('pool:'+DmgFx.activeCount()+'/'+DmgFx.pool.length+' bars:'+HpBarFx.lastFull+'+'+HpBarFx.lastMini+' jg:'+f.juggleHits,x+4,y+43);
    });
    ctx.restore();
   }

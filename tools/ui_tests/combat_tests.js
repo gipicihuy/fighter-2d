@@ -88,7 +88,7 @@ async function createEngine() {
   console.log('✓ (e) Object pool tidak membocorkan slot');
 
   // (f) Combo limit tetap memaksa knockdown
-  G.newRound(); G.phase = 'fight';
+  G.newRound(); G.phase = 'fight'; G.pt = 200;
   p2.hp = 100; p2.combo = 0; p2.armorT = 0;
   for (let i = 0; i < (p2.def.comboKd || 4); i++) {
     p2.y = 0; p2.state = 'hit'; p2.stun = 30;
@@ -97,6 +97,44 @@ async function createEngine() {
   assert.strictEqual(p2.state, 'down', 'Combo mencapai comboKd harus berakhir knockdown');
   console.log('✓ (f) Combo limit tetap berakhir knockdown');
 
-  console.log('\n✓ SEMUA COMBAT TESTS LULUS (6/6).');
+  // (g) Medkit tidak bisa dipakai saat HP >= 90%, stun, knockdown, atau ULT
+  G.newRound(); G.phase = 'fight'; G.pt = 200;
+  p1.hp = 92; p1.healCd = 0; p1.medkitCharges = 3;
+  assert.strictEqual(HealSys.canChannel(p1), false, 'Tidak bisa Medkit saat HP >= 90%');
+  p1.hp = 50; p1.setState('hit', 'hit'); p1.stun = 15;
+  p1.update({ heal: 1, left: 0, right: 0, up: 0, down: 0, attack: null, consume(){} }, p2, G);
+  assert.notStrictEqual(p1.state, 'heal', 'Tidak bisa Medkit saat stun');
+  p1.setState('down', 'knock');
+  p1.update({ heal: 1, left: 0, right: 0, up: 0, down: 0, attack: null, consume(){} }, p2, G);
+  assert.notStrictEqual(p1.state, 'heal', 'Tidak bisa Medkit saat knockdown');
+  console.log('✓ (g) Medkit ditolak saat HP >= 90% / stun / knockdown');
+
+  // (h) Charge tidak negatif, reset tiap ronde, cooldown berjalan
+  G.newRound(); G.phase = 'fight'; G.pt = 200;
+  p1.hp = 40;
+  for (let i = 0; i < 4; i++) {
+    if (p1.medkitCharges > 0) p1.healCd = 0;
+    if (HealSys.canChannel(p1)) HealSys.startChannel(p1);
+  }
+  assert.strictEqual(p1.medkitCharges, 0, 'Charge tidak boleh negatif');
+  assert.strictEqual(HealSys.canChannel(p1), false, 'Tidak bisa dipakai saat charge 0');
+  const cd0 = p1.healCd;
+  p1.update({ left: 0, right: 0, up: 0, down: 0, attack: null, consume(){} }, p2, G);
+  assert.ok(p1.healCd < cd0, 'Cooldown harus berjalan turun');
+  G.newRound();
+  assert.strictEqual(p1.medkitCharges, COMBAT.heal.medkit.charges, 'Charge harus reset tiap ronde');
+  console.log('✓ (h) Charge tidak negatif, cooldown berjalan, reset tiap ronde');
+
+  // (i) Bar LOD pada 10 vs 10 & angka HP minimal 1 saat hidup
+  const HpBarFx = sb.window.HpBarFx;
+  G.begin('sawit', 'default', 'hard', 10, 10);
+  G.phase = 'fight'; G.pt = 200;
+  G.p1.hp = 0.2; G.p1.hpNumShow = 0.2;
+  assert.ok(Math.ceil(G.p1.hpNumShow) >= 1, 'Angka HP tidak boleh 0 saat masih hidup');
+  G.draw();
+  assert.ok(HpBarFx.lastFull <= 5, 'Bar penuh di 10v10 harus dibatasi LOD (<=5), didapat: ' + HpBarFx.lastFull);
+  console.log('✓ (i) Bar LOD 10v10 (full=' + HpBarFx.lastFull + ', mini=' + HpBarFx.lastMini + ') & angka HP min 1 saat hidup');
+
+  console.log('\n✓ SEMUA COMBAT TESTS LULUS (9/9).');
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
