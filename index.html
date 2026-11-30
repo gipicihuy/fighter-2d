@@ -76,7 +76,7 @@ canvas{image-rendering:pixelated;display:block;background:#000}
     <select id="selT"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
   </label>
   <button class="btn" id="go">MULAI</button>
-  <small>Keyboard: A/D jalan (HP: stick analog kiri, tombol ikon di kanan) · W lompat · S blok · J pukul · K tendang · L pukulan berat · G tangkap · H heal (tahan, 30 energi) · U skill (20 energi) · I ULT (50 energi; musuh bisa menghindar dengan lompat/blok) · F fullscreen · M suara<br>
+  <small>Keyboard: A/D jalan (HP: stick analog kiri, tombol ikon di kanan) · W lompat · S blok · J pukul · K tendang · L pukulan berat · G tangkap · H medkit (3×/ronde) · U skill (20 energi) · I ULT (50 energi; musuh bisa menghindar dengan lompat/blok) · F fullscreen · M suara<br>
   HASHIM MA'JUJ: U = ATM Sawit, L = Badak Jawa Rampage (U lalu L = combo), I = Jawa Beast Rampage Combo.<br>
   RAJA MADURA: J = Tebasan Celurit, K = Sabetan Ganda, L = Sabetan Badai Api, U = Cambuk Sarung (tarik musuh), I = ULTI CAROK (jerat & tarik sarung + sabet celurit).<br>
   HP: best of 3 ronde. Energi naik tiap kena/kasih pukulan.</small>
@@ -3188,8 +3188,19 @@ const G={
    const pct=Math.max(0,f.hp/MAXHP),pd=Math.max(0,f.hpShow/MAXHP),prec=Math.min(1,Math.max(0,(f.hp+(f.recHp||0))/MAXHP));
    const fill=(p,c)=>{const ww=w*p;ctx.fillStyle=c;ctx.fillRect(right?x+w-ww:x,12,ww,9)};
    fill(pd,'#e8e8e8');if(COMBAT.heal.mode!=='off'&&f.recHp>0.5)fill(prec,'#e8e288');fill(pct,pct>.5?'#5ee06a':pct>.25?'#f1c232':'#e8453c');
+   if(COMBAT.hpBar.number){
+    const hNum=f.hp<=0?0:Math.max(1,Math.ceil(f.hpNumShow||f.hp));
+    ctx.font='bold 7px monospace';ctx.lineWidth=2.5;ctx.strokeStyle='#080a10';ctx.fillStyle=f.hpFlashT>0?'#fff':'#f4f7ff';
+    ctx.textAlign=right?'right':'left';
+    const hx=right?x+w-3:x+3;
+    ctx.strokeText(hNum+' / '+MAXHP,hx,19);ctx.fillText(hNum+' / '+MAXHP,hx,19);
+   }
    const ew=w*(f.en/MAXEN);ctx.fillStyle='#000a';ctx.fillRect(x-1,23,w+2,6);
    ctx.fillStyle=f.en>=ULTC&&((this.pt>>3)&1)?'#ffd54a':'#4fc3ff';ctx.fillRect(right?x+w-ew:x,24,ew,4);ctx.fillStyle='#fff';ctx.fillRect(right?x+w-w*ULTC/MAXEN:x+w*ULTC/MAXEN,23,1,6);
+   if(COMBAT.hpBar.number){
+    ctx.font='bold 5.5px monospace';ctx.textAlign=right?'left':'right';ctx.fillStyle='#bfeaff';
+    ctx.fillText('EN '+Math.floor(f.en)+'/'+MAXEN,right?x+2:x+w-2,28);
+   }
    if(f.gm<99){const gw=w*.6,gx=right?x+w-gw:x,g=gw*Math.max(0,f.gm)/100;ctx.fillStyle='#000a';ctx.fillRect(gx-1,30,gw+2,4);ctx.fillStyle=f.gm<30?'#ff5c3c':'#ffd27a';ctx.fillRect(right?x+w-g:x,31,g,2)}
    if(COMBAT.heal.mode==='full'){
     const hx=right?x+w-42:x+22,rem=Math.max(0,f.medkitCharges||0),rdy=HealSys.canChannel(f);

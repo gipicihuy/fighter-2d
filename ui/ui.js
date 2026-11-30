@@ -25,6 +25,8 @@
     dmgNumbers: 'full', // off | simple | full
     healMode: 'full', // off | recoverable | full
     healDrops: true,
+    hpBarMode: 'auto', // off | auto | all
+    hpNumbers: true,
     debugOverlay: false
   };
 
@@ -182,6 +184,10 @@
           global.COMBAT.heal.mode = this.settings.healMode || 'full';
           if (global.COMBAT.heal.drops) global.COMBAT.heal.drops.enabled = this.settings.healDrops !== false;
         }
+        if (global.COMBAT.hpBar) {
+          global.COMBAT.hpBar.mode = this.settings.hpBarMode || 'auto';
+          global.COMBAT.hpBar.number = this.settings.hpNumbers !== false;
+        }
         if (global.COMBAT.debug) global.COMBAT.debug.show = !!this.settings.debugOverlay;
       }
 
@@ -222,16 +228,19 @@
               <div class="ui-hud-meta">
                 <canvas class="ui-hud-avatar" id="ui-hud-p1-avatar" width="28" height="28"></canvas>
                 <span class="ui-hud-name" id="ui-hud-p1-name">P1</span>
+                <span class="ui-hud-medkit" id="ui-hud-p1-medkit">✚×3 [H]</span>
               </div>
               <div class="ui-hud-hp-box">
                 <div class="ui-hud-hp-ghost" id="ui-hud-p1-ghost"></div>
                 <div class="ui-hud-hp-rec" id="ui-hud-p1-rec"></div>
                 <div class="ui-hud-hp-live" id="ui-hud-p1-live"></div>
+                <span class="ui-hud-hp-num" id="ui-hud-p1-hpnum">100 / 100</span>
               </div>
               <div class="ui-hud-en-box">
                 <div class="ui-hud-en-live" id="ui-hud-p1-en"></div>
                 <div class="ui-hud-en-seg-20"></div>
                 <div class="ui-hud-en-seg-50"></div>
+                <span class="ui-hud-en-num" id="ui-hud-p1-ennum">EN 25/100</span>
               </div>
             </div>
 
@@ -258,11 +267,13 @@
                 <div class="ui-hud-hp-ghost" id="ui-hud-p2-ghost"></div>
                 <div class="ui-hud-hp-rec" id="ui-hud-p2-rec"></div>
                 <div class="ui-hud-hp-live" id="ui-hud-p2-live"></div>
+                <span class="ui-hud-hp-num" id="ui-hud-p2-hpnum">100 / 100</span>
               </div>
               <div class="ui-hud-en-box">
                 <div class="ui-hud-en-live" id="ui-hud-p2-en"></div>
                 <div class="ui-hud-en-seg-20"></div>
                 <div class="ui-hud-en-seg-50"></div>
+                <span class="ui-hud-en-num" id="ui-hud-p2-ennum">EN 25/100</span>
               </div>
             </div>
           </div>
@@ -1495,6 +1506,21 @@
               </div>
             </div>
             <div class="ui-setting-row">
+              <span>Health Bar di Atas Karakter</span>
+              <div class="ui-tab-segmented" id="ui-set-hpbar-tabs">
+                <button class="ui-tab-btn" data-hpbar="off">MATI</button>
+                <button class="ui-tab-btn is-active" data-hpbar="auto">RINGKAS</button>
+                <button class="ui-tab-btn" data-hpbar="all">SEMUA</button>
+              </div>
+            </div>
+            <div class="ui-setting-row">
+              <span>Angka HP &amp; Energi</span>
+              <div class="ui-tab-segmented" id="ui-set-hpnum-tabs">
+                <button class="ui-tab-btn" data-hpnum="off">MATI</button>
+                <button class="ui-tab-btn is-active" data-hpnum="on">HIDUP</button>
+              </div>
+            </div>
+            <div class="ui-setting-row">
               <span>Overlay Debug (F3)</span>
               <div class="ui-tab-segmented" id="ui-set-dbg-tabs">
                 <button class="ui-tab-btn is-active" data-dbg="off">MATI</button>
@@ -1514,7 +1540,7 @@
               <tr><td>Skill Karakter</td><td><span class="ui-key-badge">U</span></td><td>Jurus Khusus (20 EN)</td></tr>
               <tr><td>Jurus Pamungkas (ULT)</td><td><span class="ui-key-badge">I</span></td><td>Ultimate (50 EN)</td></tr>
               <tr><td>Tangkap (Throw)</td><td><span class="ui-key-badge">G</span> / <span class="ui-key-badge">J+K</span></td><td>Tembus Blok</td></tr>
-              <tr><td>Heal (Tahan)</td><td><span class="ui-key-badge">H</span></td><td>Pulih +18 HP (30 EN)</td></tr>
+              <tr><td>Medkit (Heal)</td><td><span class="ui-key-badge">H</span></td><td>+30 HP +12 regen (3×/ronde)</td></tr>
               <tr><td>Burst Tangkisan</td><td><span class="ui-key-badge">O</span></td><td>Lepas Combo</td></tr>
             </table>
           </div>
@@ -1577,6 +1603,8 @@
       bindTabs('#ui-set-dmg-tabs', 'data-dmg', 'dmgNumbers');
       bindTabs('#ui-set-heal-tabs', 'data-heal', 'healMode');
       bindTabs('#ui-set-drop-tabs', 'data-drop', 'healDrops', v => v === 'on');
+      bindTabs('#ui-set-hpbar-tabs', 'data-hpbar', 'hpBarMode');
+      bindTabs('#ui-set-hpnum-tabs', 'data-hpnum', 'hpNumbers', v => v === 'on');
       bindTabs('#ui-set-dbg-tabs', 'data-dbg', 'debugOverlay', v => v === 'on');
 
       on(sSettings, '#ui-btn-reset-settings', () => {
@@ -2549,6 +2577,33 @@
         p1Rec.style.width = p1RecPct + '%';
       }
       if (p1En) p1En.style.width = p1EnPct + '%';
+      const showNum = !(global.COMBAT && global.COMBAT.hpBar && global.COMBAT.hpBar.number === false);
+      const p1HpNum = document.getElementById('ui-hud-p1-hpnum');
+      const p1EnNum = document.getElementById('ui-hud-p1-ennum');
+      const p1Med = document.getElementById('ui-hud-p1-medkit');
+      if (p1HpNum) {
+        p1HpNum.style.display = showNum ? '' : 'none';
+        if (showNum) {
+          const n = p1.hp <= 0 ? 0 : Math.max(1, Math.ceil(p1.hpNumShow || p1.hp));
+          p1HpNum.textContent = `${n} / ${global.MAXHP}`;
+        }
+      }
+      if (p1EnNum) {
+        p1EnNum.style.display = showNum ? '' : 'none';
+        if (showNum) p1EnNum.textContent = `EN ${Math.floor(p1.en)}/${global.MAXEN}`;
+      }
+      if (p1Med) {
+        const fullHeal = global.COMBAT && global.COMBAT.heal && global.COMBAT.heal.mode === 'full';
+        p1Med.style.display = fullHeal ? '' : 'none';
+        if (fullHeal) {
+          const rem = Math.max(0, p1.medkitCharges || 0);
+          const cd = p1.healCd > 0 ? ` ${Math.ceil(p1.healCd / 60)}s` : ' [H]';
+          p1Med.textContent = `✚×${rem}${cd}`;
+          const rdy = global.HealSys && global.HealSys.canChannel(p1);
+          p1Med.classList.toggle('is-dim', !rdy);
+          p1Med.classList.toggle('is-low', Boolean(rdy && p1.hp < 40));
+        }
+      }
       if (p1Name) p1Name.textContent = p1.label || 'P1';
 
       // CPU HP & Energy
@@ -2571,6 +2626,19 @@
           p2Rec.style.width = p2RecPct + '%';
         }
         if (p2En) p2En.style.width = p2EnPct + '%';
+        const p2HpNum = document.getElementById('ui-hud-p2-hpnum');
+        const p2EnNum = document.getElementById('ui-hud-p2-ennum');
+        if (p2HpNum) {
+          p2HpNum.style.display = showNum ? '' : 'none';
+          if (showNum) {
+            const n = p2.hp <= 0 ? 0 : Math.max(1, Math.ceil(p2.hpNumShow || p2.hp));
+            p2HpNum.textContent = `${n} / ${global.MAXHP}`;
+          }
+        }
+        if (p2EnNum) {
+          p2EnNum.style.display = showNum ? '' : 'none';
+          if (showNum) p2EnNum.textContent = `EN ${Math.floor(p2.en)}/${global.MAXEN}`;
+        }
         if (p2Name) p2Name.textContent = p2.label || 'CPU';
       }
 

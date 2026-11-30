@@ -2393,6 +2393,56 @@
 .ui-hud-p1-side .ui-hud-hp-rec { left: 0; }
 .ui-hud-p2-side .ui-hud-hp-rec { right: 0; }
 
+.ui-hud-hp-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 7px;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 800;
+  color: #f4f7ff;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+  pointer-events: none;
+  z-index: 3;
+}
+.ui-hud-p1-side .ui-hud-hp-num { justify-content: flex-start; }
+.ui-hud-p2-side .ui-hud-hp-num { justify-content: flex-end; }
+
+.ui-hud-en-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 5px;
+  font-family: monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: #dff4ff;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+  z-index: 3;
+}
+.ui-hud-p1-side .ui-hud-en-num { justify-content: flex-end; }
+.ui-hud-p2-side .ui-hud-en-num { justify-content: flex-start; }
+
+.ui-hud-medkit {
+  margin-left: auto;
+  font-family: monospace;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(16, 28, 20, 0.78);
+  border: 1px solid rgba(94, 224, 106, 0.45);
+  color: #5ee06a;
+  white-space: nowrap;
+}
+.ui-hud-medkit.is-dim { color: #7a8594; border-color: rgba(122, 133, 148, 0.35); }
+.ui-hud-medkit.is-low { animation: uiMedBlink 0.7s ease-in-out infinite alternate; }
+@keyframes uiMedBlink { to { background: rgba(94, 224, 106, 0.35); color: #fff; } }
+
 .ui-hud-hp-live {
   position: absolute;
   top: 0;
