@@ -277,10 +277,14 @@ Semua parameter tuning berada di objek konfigurasi `COMBAT` di `index.html`, dan
 - **Heal Tim**: saat `tim ≥ 2`, Medkit juga memulihkan ally terdekat dalam radius 200 px (efisiensi 70%).
 - Opsi menu: **Sistem Heal** (`Mati / Recoverable / Penuh`) dan **Item Pemulih** (`Mati / Hidup`).
 
-### 4. Health Bar di Atas Karakter (`HpBarFx`) & Angka HP di HUD
-- **Health bar di atas kepala**: mengikuti posisi interpolasi tiap petarung hidup dengan warna hijau/kuning/merah, *ghost damage* putih, segmen recoverable, segmen cast Medkit, pembagi tiap 25 HP, identitas tim (biru/merah), penanda segitiga pemain utama, serta angka `HP/100` (dibulatkan ke atas, min 1 saat hidup).
+### 4. Health Bar di Atas Kepala (`HpBarFx`) & HUD Atas
+- **Tinggi dinamis (`opaqueTop` & `headTopY`)**: saat sprite dimuat, tiap frame dihitung batas piksel kepala (`opaqueTop[frameName]`) sekali saja tanpa biaya per frame. `Fighter.headTopY()` + smoothing `headH` memastikan bar selalu berada di atas kepala asli pada semua pose dan karakter besar (termasuk CEO SAWIT & Hashim), tanpa menimpa tubuh atau garis mini di bawah bar.
+- **Susunan bar di atas kepala**: penanda `▼` pemain utama → nama kecil (maks 10 huruf) → bar HP dengan warna hijau/kuning/merah, *ghost damage*, segmen recoverable bergaris miring, pembagi tiap 25 HP, dan angka `HP/100` di dalam bar. Saat cast Medkit, bar hijau `MEDKIT` tampil di atas bar HP.
 - **LOD mode pasukan (> 4 petarung)**: bar penuh + angka hanya untuk pemain utama, target terdekat, petarung yang baru kena hit (±2 detik), dan HP < 30%; sisanya bar mini tanpa angka.
-- **HUD atas (Canvas & DOM)**: menampilkan angka `HP / 100`, `EN / 100`, serta ikon Medkit `✚×N [H]` yang berkedip saat HP < 40% dan siap pakai.
+- **HUD atas (Canvas & DOM)**:
+  - **Lencana MEDKIT**: ikon palang medis hijau + 3 pip + status (`SIAP`, `COOLDOWN Xd`, `HP PENUH`, `HABIS`, `MENGOBATI…`), dengan keycap `H` hanya di desktop (disembunyikan di layar sentuh).
+  - **Bar ENERGI berzona**: 3 zona warna (abu-biru < 20, biru 20–49 `SKILL SIAP`, emas ≥ 50 `ULT SIAP!`) dengan penanda ikon di 20 & 50; guard meter tampil hanya saat < 100 atau sedang blok.
+  - **Zona aman tombol sistem**: padding kanan HUD menyediakan ruang khusus untuk tombol jeda/sistem sehingga nama panjang (`YANG BRO RASAKAN`) dan angka HP musuh tidak pernah tertimpa, dengan simetri cermin P1/P2 dan dukungan `prefers-reduced-motion`.
 - Opsi menu: **Health Bar di Atas Karakter** (`Mati / Ringkas / Semua`) dan **Angka HP & Energi** (`Mati / Hidup`).
 
 ### 5. Overlay Debug (`F3`) & Pengujian

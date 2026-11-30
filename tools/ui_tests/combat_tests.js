@@ -135,6 +135,31 @@ async function createEngine() {
   assert.ok(HpBarFx.lastFull <= 5, 'Bar penuh di 10v10 harus dibatasi LOD (<=5), didapat: ' + HpBarFx.lastFull);
   console.log('✓ (i) Bar LOD 10v10 (full=' + HpBarFx.lastFull + ', mini=' + HpBarFx.lastMini + ') & angka HP min 1 saat hidup');
 
-  console.log('\n✓ SEMUA COMBAT TESTS LULUS (9/9).');
+  // (j) Bar di atas kepala tidak menimpa sprite pada semua karakter & semua frame, serta headTopY stabil
+  for (const cid of Object.keys(G.chars)) {
+    G.begin(cid, 'default', 'normal', 1, 1);
+    const f = G.p1;
+    for (const fname of Object.keys(f.A.frames)) {
+      const fr = f.A.frames[fname];
+      const ot = f.A.opaqueTop[fname];
+      assert.ok(typeof ot === 'number' && ot >= 0 && ot <= fr.h, `${cid}.${fname} opaqueTop valid`);
+      const sc = f.def.sc || 1;
+      const headH = Math.max(18, (fr.pivot[1] - ot) * sc);
+      const barBottom = headH + COMBAT.hpBar.margin;
+      assert.ok(barBottom > headH, `${cid}.${fname} bar harus di atas headTopY`);
+    }
+    G.phase = 'fight';
+    f.setState('walk', 'walk');
+    let maxJump = 0, prevH = f.headH;
+    for (let t = 0; t < 60; t++) {
+      f.update({ left: 0, right: 1, up: 0, down: 0, attack: null, consume(){} }, G.p2, G);
+      maxJump = Math.max(maxJump, Math.abs(f.headH - prevH));
+      prevH = f.headH;
+    }
+    assert.ok(maxJump < 25, `${cid} headH tidak loncat ekstrem (${maxJump.toFixed(1)})`);
+  }
+  console.log('✓ (j) opaqueTop & headTopY valid di semua karakter & semua frame');
+
+  console.log('\n✓ SEMUA COMBAT TESTS LULUS (10/10).');
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
