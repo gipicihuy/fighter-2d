@@ -301,7 +301,7 @@
           <div class="ui-hud-enemy-panel" id="ui-hud-enemy-panel" style="display:none;">
             <span>MUSUH:</span> <b id="ui-hud-enemy-count">1/1</b>
           </div>
-          <button class="ui-btn is-icon" id="ui-hud-pause-btn" style="position:fixed; top:calc(6px + var(--sa-t)); right:calc(12px + var(--sa-r)); pointer-events:auto; z-index:45;">⏸</button>
+          <button class="ui-btn is-icon" id="ui-hud-pause-btn" aria-label="Jeda" title="Jeda (Esc / P)" style="position:fixed; top:calc(6px + var(--sa-t)); right:calc(10px + var(--sa-r)); width:38px; height:38px; padding:0; justify-content:center; pointer-events:auto; z-index:45;">⏸</button>
         `;
         document.body.appendChild(hud);
 

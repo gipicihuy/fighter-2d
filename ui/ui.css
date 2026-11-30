@@ -298,10 +298,16 @@
   top: 0;
   left: 0;
   right: 0;
-  padding: calc(6px + var(--sa-t)) calc(12px + var(--sa-r)) 0 calc(12px + var(--sa-l));
+  padding: calc(6px + var(--sa-t)) calc(58px + var(--sa-r)) 0 calc(12px + var(--sa-l));
   z-index: 40;
   pointer-events: none;
   display: none;
+}
+
+@media (max-width: 520px) {
+  #ui-hud {
+    padding: calc(6px + var(--sa-t)) calc(48px + var(--sa-r)) 0 calc(8px + var(--sa-l));
+  }
 }
 
 #ui-hud.is-active {
@@ -2319,11 +2325,12 @@
   justify-content: space-between;
   align-items: flex-start;
   width: 100%;
-  gap: 16px;
+  gap: 12px;
 }
 
 .ui-hud-fighter {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2332,7 +2339,8 @@
 .ui-hud-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .ui-hud-p2-side .ui-hud-meta {
@@ -2340,8 +2348,9 @@
 }
 
 .ui-hud-avatar {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid var(--line-hi);
   image-rendering: pixelated;
@@ -2350,10 +2359,25 @@
 
 .ui-hud-name {
   font-family: 'RoadRage', sans-serif;
-  font-size: 18px;
-  letter-spacing: 1px;
+  font-size: clamp(11px, 2.2vw, 17px);
+  letter-spacing: 0.8px;
   color: #fff;
   transform: skew(var(--skew));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .ui-hud-top-row { gap: 6px; }
+  .ui-hud-avatar { width: 18px; height: 18px; }
+  .ui-hud-name { font-size: 11px; letter-spacing: 0.3px; }
+  .ui-hud-center-box { min-width: 46px !important; }
+  .ui-hud-timer { font-size: 24px !important; }
+  .ui-hud-en-lbl { display: none; }
+  .ui-hud-medkit { padding: 1px 4px; gap: 3px; font-size: 8px; }
+  .ui-med-lbl { display: none; }
 }
 
 .ui-hud-hp-box {
