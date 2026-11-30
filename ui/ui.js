@@ -2441,8 +2441,13 @@
         ticks: 0
       };
 
+      // Jumlah musuh/tim hanya berlaku di mode "1 VS BANYAK". Mode lain (single, versus, latihan) selalu duel 1v1,
+      // walau session.n / session.t masih tersimpan dari pengaturan mode Banyak sebelumnya.
+      const isMany = s.mode === 'many';
+      const enemyN = isMany ? Math.max(1, Math.min(10, s.n | 0 || 1)) : 1;
+      const teamT = isMany ? Math.max(1, Math.min(10, s.t | 0 || 1)) : 1;
       if (global.G && typeof global.G.begin === 'function') {
-        global.G.begin(s.p1, s.cpu, s.level, s.n, s.t);
+        global.G.begin(s.p1, s.cpu, s.level, enemyN, teamT);
       }
       this.renderPortraitToCanvas(document.getElementById('ui-hud-p1-avatar'), s.p1);
       this.renderPortraitToCanvas(document.getElementById('ui-hud-p2-avatar'), s.cpu);
