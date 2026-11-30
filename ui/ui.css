@@ -1782,9 +1782,10 @@
 }
 #screen-character .cs-move-top {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 #screen-character .cs-move-name {
   font-size: 14px;
@@ -1800,6 +1801,8 @@
   flex: none;
   white-space: nowrap;
   color: var(--m-white);
+  padding-left: 12px;
+  border-left: 1px solid rgba(245, 245, 240, 0.28); /* pemisah tipis: nama jurus | biaya energi */
 }
 #screen-character .cs-cost-bolt {
   width: 9px;

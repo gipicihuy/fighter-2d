@@ -1187,6 +1187,9 @@
         exit() {
           sChar.classList.add('cs-exiting');
           sChar.classList.remove('is-active', 'cs-entered');
+          if (self._csInfoTimer) { clearTimeout(self._csInfoTimer); self._csInfoTimer = null; }
+          const infoInner = q(sChar, '#cs-info-inner');
+          if (infoInner) infoInner.classList.remove('cs-fading');
           if (charKeyHandler) {
             window.removeEventListener('keydown', charKeyHandler);
             charKeyHandler = null;
@@ -2199,14 +2202,17 @@
 
       const inner = q(container, '#cs-info-inner');
       if (this._csInfoTimer) { clearTimeout(this._csInfoTimer); this._csInfoTimer = null; }
+      // Panel info (tier, statistik, jurus) HARUS selalu terlihat lagi: class fade dicopot di semua jalur
+      // (termasuk saat timer fade lama dibatalkan oleh pemanggilan tanpa animasi, atau applyInfo error)
+      const reveal = () => { if (inner) inner.classList.remove('cs-fading'); };
       if (animate && inner && !reducedMotion) {
         inner.classList.add('cs-fading');
         this._csInfoTimer = setTimeout(() => {
-          applyInfo();
-          inner.classList.remove('cs-fading');
+          this._csInfoTimer = null;
+          try { applyInfo(); } finally { reveal(); }
         }, 80);
       } else {
-        applyInfo();
+        try { applyInfo(); } finally { reveal(); }
       }
 
       this.startCharPreview(charId, animate);
