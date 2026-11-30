@@ -46,7 +46,7 @@
     'I: Jurus Pamungkas ULT (Butuh 50 Energi)',
     'O: Burst Darurat untuk melepaskan diri dari combo musuh',
     'Tekan S / Bawah untuk menangkis serangan lawan',
-    'Mode 1 vs Banyak: Petarung mendapat Token Serang & Hyper Armor'
+    'Mode 1 vs Banyak: Karakter mendapat Token Serang & Hyper Armor'
   ];
 
   /* DOM query & event helpers */
@@ -593,7 +593,7 @@
         },
         versus: {
           title: 'VERSUS 1V1',
-          desc: 'Pilih petarung P1 dan lawan CPU bebas untuk laga unjuk kemampuan.',
+          desc: 'Pilih karakter P1 dan lawan CPU bebas untuk laga unjuk kemampuan.',
           showLevel: true,
           showMany: false
         },
@@ -896,126 +896,303 @@
         }
       };
 
-      // 5. Character Select Screen
+      // 5. Character Select Screen (AAA Roster Select with Large Splash)
       const sChar = this.createScreenElement(root, 'character', `
-        <div class="ui-bg-lines"></div>
-        <div class="ui-nav-bar">
-          <button class="ui-btn is-icon ui-back-btn"><i class="ico ico-prev" aria-hidden="true"></i>KEMBALI</button>
-          <h1 class="ui-screen-title">PILIH PETARUNG</h1>
-          <span class="ui-screen-badge" id="ui-cs-mode-badge">SINGLE PLAYER</span>
+        <div class="cs-base" aria-hidden="true"></div>
+        <div class="cs-plane" aria-hidden="true">
+          <svg class="cs-svg-land" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+            <polygon points="0,0 1120,0 860,1080 0,1080" fill="#141414"/>
+          </svg>
+          <svg class="cs-svg-port" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+            <polygon points="0,0 1080,0 1080,680 0,840" fill="#141414"/>
+          </svg>
+        </div>
+        <div class="cs-slab" aria-hidden="true">
+          <svg class="cs-svg-land" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+            <polygon class="cs-slab-main" points="390,0 680,0 410,1080 120,1080" fill="#FFD54A"/>
+            <polygon class="cs-slab-stripe" points="710,0 736,0 466,1080 440,1080" fill="#F5F5F0"/>
+          </svg>
+          <svg class="cs-svg-port" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+            <polygon class="cs-slab-main" points="0,410 1080,250 1080,400 0,560" fill="#FFD54A"/>
+            <polygon class="cs-slab-stripe" points="0,580 1080,420 1080,446 0,606" fill="#F5F5F0"/>
+          </svg>
+        </div>
+        <div class="cs-plate" aria-hidden="true">
+          <svg class="cs-svg-land" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+            <polygon points="0,810 1920,760 1920,1080 0,1080" fill="#050505"/>
+            <line x1="0" y1="810" x2="1920" y2="760" stroke="#FFD54A" stroke-width="4"/>
+          </svg>
+          <svg class="cs-svg-port" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+            <polygon points="0,780 1080,730 1080,1920 0,1920" fill="#050505"/>
+            <line x1="0" y1="780" x2="1080" y2="730" stroke="#FFD54A" stroke-width="4"/>
+          </svg>
         </div>
 
-        <div class="ui-cs-layout">
-          <div class="ui-cs-grid-col">
-            <div class="ui-cs-grid" id="ui-cs-grid"></div>
+        <header class="fx-top-bar cs-top-bar">
+          <button class="fx-btn-back ui-back-btn"><span><i class="ico ico-prev" aria-hidden="true"></i>KEMBALI</span></button>
+          <div class="fx-title-wrap">
+            <div class="cs-title-row">
+              <h1 class="fx-title">PILIH KARAKTER</h1>
+              <span class="cs-mode-sub" id="ui-cs-mode-badge">SINGLE PLAYER</span>
+            </div>
+            <div class="fx-title-bar"></div>
+          </div>
+        </header>
+
+        <div class="cs-main">
+          <div class="cs-splash-col" aria-hidden="true">
+            <canvas id="ui-cs-preview-canvas"></canvas>
+            <div class="cs-swap-wipe" id="cs-swap-wipe"></div>
           </div>
 
-          <div class="ui-cs-detail-col">
-            <div class="ui-cs-preview-wrap">
-              <canvas id="ui-cs-preview-canvas" width="160" height="180"></canvas>
-            </div>
-            <div class="ui-cs-info-wrap">
-              <div class="ui-cs-head">
-                <h2 class="ui-cs-name" id="ui-cs-name">KARAKTER</h2>
-                <span class="ui-tier-pill" id="ui-cs-tier">TIER S</span>
+          <section class="cs-info-col" aria-live="polite">
+            <div class="cs-info-inner" id="cs-info-inner">
+              <div class="cs-head-meta">
+                <span class="fx-tier-pill" id="ui-cs-tier">TIER S</span>
               </div>
-              <p class="ui-cs-desc" id="ui-cs-desc">Deskripsi petarung...</p>
+              <h2 class="cs-name" id="ui-cs-name">KARAKTER</h2>
+              <div class="cs-tagline" id="ui-cs-tagline">Karakter Tangguh</div>
+              <p class="cs-desc" id="ui-cs-desc">Deskripsi karakter...</p>
 
-              <div class="ui-stat-list">
-                <div class="ui-stat-item">
-                  <span class="ui-stat-lbl">POWER</span>
-                  <div class="ui-stat-track"><div class="ui-stat-fill" id="ui-stat-atk"></div></div>
-                  <span class="ui-stat-raw" id="ui-raw-atk">x1.0</span>
+              <div class="cs-stats">
+                <div class="cs-stat-row">
+                  <span class="cs-stat-lbl">POWER</span>
+                  <div class="fx-seg-bar" id="ui-stat-atk"></div>
                 </div>
-                <div class="ui-stat-item">
-                  <span class="ui-stat-lbl">SPEED</span>
-                  <div class="ui-stat-track"><div class="ui-stat-fill" id="ui-stat-spd"></div></div>
-                  <span class="ui-stat-raw" id="ui-raw-spd">x1.0</span>
+                <div class="cs-stat-row">
+                  <span class="cs-stat-lbl">SPEED</span>
+                  <div class="fx-seg-bar" id="ui-stat-spd"></div>
                 </div>
-                <div class="ui-stat-item">
-                  <span class="ui-stat-lbl">DEFENSE</span>
-                  <div class="ui-stat-track"><div class="ui-stat-fill" id="ui-stat-def"></div></div>
-                  <span class="ui-stat-raw" id="ui-raw-def">x1.0</span>
+                <div class="cs-stat-row">
+                  <span class="cs-stat-lbl">DEFENSE</span>
+                  <div class="fx-seg-bar" id="ui-stat-def"></div>
                 </div>
               </div>
 
-              <div class="ui-tab-segmented">
-                <button class="ui-tab-btn is-active" id="ui-tab-skill">SKILL KHUSUS (U)</button>
-                <button class="ui-tab-btn" id="ui-tab-ult">ULTIMATE (I)</button>
-              </div>
-              <div class="ui-move-card">
-                <div class="ui-move-head">
-                  <span id="ui-move-name">Jurus</span>
-                  <span id="ui-move-cost">20 Energi</span>
+              <div class="cs-moves">
+                <div class="cs-move-row" data-move="skill">
+                  <span class="cs-keycap">U</span>
+                  <div class="cs-move-body">
+                    <div class="cs-move-top">
+                      <span class="cs-move-name" id="ui-move-name">Skill</span>
+                      <span class="cs-move-cost" id="ui-move-cost">20 ENERGI</span>
+                    </div>
+                    <div class="cs-move-desc" id="ui-move-text">Deskripsi jurus...</div>
+                  </div>
                 </div>
-                <div class="ui-move-desc" id="ui-move-text">Deskripsi jurus...</div>
+                <div class="cs-move-row" data-move="ult">
+                  <span class="cs-keycap">I</span>
+                  <div class="cs-move-body">
+                    <div class="cs-move-top">
+                      <span class="cs-move-name" id="ui-ult-name">Ultimate</span>
+                      <span class="cs-move-cost" id="ui-ult-cost">50 ENERGI</span>
+                    </div>
+                    <div class="cs-move-desc" id="ui-ult-text">Deskripsi ultimate...</div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
         </div>
 
-        <div class="ui-cs-bottom-bar">
-          <div class="ui-slot-picker">
-            <div class="ui-slot-box is-active" id="ui-slot-p1">
-              <span style="color:var(--p1); font-weight:bold; font-size:12px;">P1:</span>
-              <span id="ui-p1-label" style="font-size:12px;">KARAKTER 1</span>
-            </div>
-            <span style="font-weight:bold; color:var(--tx-mute); font-size:12px;">VS</span>
-            <div class="ui-slot-box" id="ui-slot-cpu">
-              <span style="color:var(--cpu); font-weight:bold; font-size:12px;">CPU:</span>
-              <span id="ui-cpu-label" style="font-size:12px;">PATRICK</span>
-            </div>
+        <footer class="cs-bottom-bar">
+          <div class="cs-slots">
+            <button class="fx-slot-chip is-active" id="ui-slot-p1" type="button">
+              <span class="cs-slot-mark is-p1" aria-hidden="true"></span>
+              <span class="cs-slot-tag">P1</span>
+              <span class="cs-slot-val" id="ui-p1-label">KARAKTER 1</span>
+            </button>
+            <button class="fx-slot-chip" id="ui-slot-cpu" type="button">
+              <span class="cs-slot-mark is-cpu" aria-hidden="true"></span>
+              <span class="cs-slot-tag">CPU</span>
+              <span class="cs-slot-val" id="ui-cpu-label">PATRICK</span>
+            </button>
           </div>
 
-          <button class="ui-btn is-primary" id="ui-btn-confirm-char" style="padding: 10px 24px;">
-            LANJUT KE ARENA<i class="ico ico-next" aria-hidden="true"></i>
-          </button>
-        </div>
+          <div class="cs-roster-wrap">
+            <div class="cs-roster" id="ui-cs-grid" role="listbox" aria-label="Daftar Karakter"></div>
+          </div>
+
+          <div class="cs-confirm-wrap">
+            <button class="fx-btn fx-btn-primary cs-next-btn" id="ui-btn-confirm-char" type="button">
+              <span>LANJUT KE ARENA<i class="ico ico-next" aria-hidden="true"></i></span>
+            </button>
+            <div class="cs-kbd-hint" aria-hidden="true">←→ PILIH · TAB GANTI SLOT · ENTER OK</div>
+          </div>
+        </footer>
       `);
 
-      on(sChar, '.ui-back-btn', () => self.back());
+      on(sChar, '.ui-back-btn', () => { self.playSfx('cancel'); self.back(); });
       on(sChar, '#ui-btn-confirm-char', () => {
+        self.playSfx('confirm');
         self.saveSession();
         self.go('stage');
       });
 
-      // Slot picker toggle
-      let activeSlot = 'p1';
-      on(sChar, '#ui-slot-p1', () => {
-        activeSlot = 'p1';
-        const p1Box = q(sChar, '#ui-slot-p1');
-        const cpuBox = q(sChar, '#ui-slot-cpu');
-        if (p1Box) p1Box.classList.add('is-active');
-        if (cpuBox) cpuBox.classList.remove('is-active');
-      });
-      on(sChar, '#ui-slot-cpu', () => {
-        activeSlot = 'cpu';
-        const p1Box = q(sChar, '#ui-slot-p1');
-        const cpuBox = q(sChar, '#ui-slot-cpu');
-        if (cpuBox) cpuBox.classList.add('is-active');
-        if (p1Box) p1Box.classList.remove('is-active');
+      // Portrait mobile: tap move row to expand/collapse description
+      qa(sChar, '.cs-move-row').forEach(row => {
+        row.onclick = () => {
+          row.classList.toggle('is-expanded');
+        };
       });
 
+      let activeSlot = 'p1';
+      let focusedChar = self.session.p1 || 'default';
+      let cpuPickedThisSession = false;
+      let csTickT = 0;
+
+      const playCsTick = () => {
+        const now = performance.now();
+        if (now - csTickT > 80) {
+          csTickT = now;
+          self.playSfx('tick');
+        }
+      };
+
+      const setActiveSlot = (slot, withTick) => {
+        activeSlot = slot;
+        const p1Box = q(sChar, '#ui-slot-p1');
+        const cpuBox = q(sChar, '#ui-slot-cpu');
+        if (p1Box) p1Box.classList.toggle('is-active', slot === 'p1');
+        if (cpuBox) cpuBox.classList.toggle('is-active', slot === 'cpu');
+        if (withTick) playCsTick();
+        const targetChar = self.session[slot] || focusedChar;
+        if (targetChar && targetChar !== focusedChar) {
+          focusChar(targetChar, false);
+        }
+      };
+
+      const syncRosterMarkers = () => {
+        const tiles = qa(sChar, '.cs-tile');
+        tiles.forEach(t => {
+          const cid = t.getAttribute('data-char');
+          t.classList.toggle('is-p1', cid === self.session.p1);
+          t.classList.toggle('is-cpu', cid === self.session.cpu);
+          t.classList.toggle('is-focused', cid === focusedChar);
+          t.setAttribute('aria-selected', cid === focusedChar ? 'true' : 'false');
+        });
+      };
+
+      const focusChar = (charId, withTick) => {
+        if (!charId || !global.G || !global.G.chars || !global.G.chars[charId]) return;
+        const changed = focusedChar !== charId;
+        focusedChar = charId;
+        syncRosterMarkers();
+        if (changed) {
+          if (withTick) playCsTick();
+          self.updateCharDetail(sChar, charId, true);
+        }
+        const activeTile = q(sChar, `.cs-tile[data-char="${charId}"]`);
+        if (activeTile && typeof activeTile.scrollIntoView === 'function') {
+          try { activeTile.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
+        }
+      };
+
+      const selectCharForSlot = (charId) => {
+        if (!charId || !global.G || !global.G.chars || !global.G.chars[charId]) return;
+        self.playSfx('confirm');
+        if (activeSlot === 'p1') {
+          self.session.p1 = charId;
+        } else {
+          self.session.cpu = charId;
+          cpuPickedThisSession = true;
+        }
+        self.saveSession();
+        focusedChar = charId;
+        syncRosterMarkers();
+        self.updateCharDetail(sChar, charId, false);
+
+        const slotBtn = q(sChar, activeSlot === 'p1' ? '#ui-slot-p1' : '#ui-slot-cpu');
+        if (slotBtn) {
+          slotBtn.classList.remove('is-pop');
+          void slotBtn.offsetWidth;
+          slotBtn.classList.add('is-pop');
+        }
+
+        // Auto-advance P1 -> CPU once per visit if CPU not yet picked
+        if (activeSlot === 'p1' && !cpuPickedThisSession) {
+          setTimeout(() => {
+            if (self.cur && self.cur.id === 'character' && activeSlot === 'p1') {
+              setActiveSlot('cpu', false);
+            }
+          }, 180);
+        }
+      };
+
+      on(sChar, '#ui-slot-p1', () => setActiveSlot('p1', true));
+      on(sChar, '#ui-slot-cpu', () => setActiveSlot('cpu', true));
+
+      let charKeyHandler = null;
       this.screens.character = {
         id: 'character',
         el: sChar,
-        activeTab: 'skill',
         enter() {
+          sChar.classList.remove('cs-exiting');
           sChar.classList.add('is-active');
+          cpuPickedThisSession = false;
+          activeSlot = 'p1';
+          setActiveSlot('p1', false);
+
+          const mMeta = MODE_META[self.session.mode] || MODE_META.single;
           const badge = q(sChar, '#ui-cs-mode-badge');
-          if (badge) badge.textContent = (self.session.mode || 'single').toUpperCase();
-          self.renderCharGrid(sChar, (charId) => {
-            if (activeSlot === 'p1') {
-              self.session.p1 = charId;
-            } else {
-              self.session.cpu = charId;
+          if (badge) badge.textContent = mMeta.title;
+
+          focusedChar = self.session.p1 || (global.G && global.G.chars && Object.keys(global.G.chars)[0]) || 'default';
+
+          self.renderCharGrid(sChar, selectCharForSlot, (cid) => focusChar(cid, true));
+          syncRosterMarkers();
+          self.updateCharDetail(sChar, focusedChar, false);
+
+          const triggerEnter = () => {
+            if (!sChar.classList.contains('is-active')) return;
+            sChar.classList.add('cs-entered');
+          };
+          if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+            Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]).then(triggerEnter);
+          } else {
+            triggerEnter();
+          }
+
+          charKeyHandler = (e) => {
+            if (!self.cur || self.cur.id !== 'character' || self.locked) return;
+            const ids = (global.G && global.G.chars) ? Object.keys(global.G.chars) : [];
+            if (!ids.length) return;
+            const curIdx = Math.max(0, ids.indexOf(focusedChar));
+
+            if (e.code === 'ArrowRight' || e.code === 'ArrowDown') {
+              e.preventDefault();
+              focusChar(ids[(curIdx + 1) % ids.length], true);
+            } else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') {
+              e.preventDefault();
+              focusChar(ids[(curIdx - 1 + ids.length) % ids.length], true);
+            } else if (e.code === 'Tab') {
+              e.preventDefault();
+              setActiveSlot(activeSlot === 'p1' ? 'cpu' : 'p1', true);
+            } else if (e.code === 'Enter' || e.code === 'Space') {
+              if (document.activeElement && document.activeElement.id === 'ui-btn-confirm-char') return;
+              e.preventDefault();
+              if (e.code === 'Enter' && focusedChar === self.session[activeSlot] && (activeSlot === 'cpu' || cpuPickedThisSession)) {
+                self.playSfx('confirm');
+                self.saveSession();
+                self.go('stage');
+              } else {
+                selectCharForSlot(focusedChar);
+              }
+            } else if (e.code === 'Backspace') {
+              e.preventDefault();
+              self.playSfx('cancel');
+              self.back();
             }
-            self.updateCharDetail(sChar, charId);
-          });
-          self.updateCharDetail(sChar, self.session[activeSlot] || 'default');
+          };
+          window.addEventListener('keydown', charKeyHandler);
         },
         exit() {
-          sChar.classList.remove('is-active');
+          sChar.classList.add('cs-exiting');
+          sChar.classList.remove('is-active', 'cs-entered');
+          if (charKeyHandler) {
+            window.removeEventListener('keydown', charKeyHandler);
+            charKeyHandler = null;
+          }
           self.stopCharPreview();
         }
       };
@@ -1357,7 +1534,7 @@
         <div class="ui-credits-box">
           <h2 style="font-family:'RoadRage'; font-size:32px; color:var(--focus); letter-spacing:2px; margin:0; transform:skew(var(--skew));">FIGHTER 2D</h2>
           <p>Game pertarungan 2D retro arcade murni dikembangkan dengan teknologi <b>HTML5 Canvas 2D</b> dan sintesis audio prosedural <b>Web Audio API</b> tanpa dependensi eksternal.</p>
-          <p><b>Daftar Petarung:</b> KARAKTER 1, PATRICK, CEO SAWIT, HASHIM MA'JUJ, RAJA MADURA, YANG BRO RASAKAN.</p>
+          <p><b>Daftar Karakter:</b> KARAKTER 1, PATRICK, CEO SAWIT, HASHIM MA'JUJ, RAJA MADURA, YANG BRO RASAKAN.</p>
           <p>Sprite sheet, atlas animasi, dan seluruh sound effect dirancang khusus untuk proyek ini. Mendukung eksekusi lokal dan lingkungan Termux secara offline.</p>
           <p style="color:var(--tx-mute); font-size:11px; margin-top:8px;">// Dibuat oleh pemilik proyek & tim pengembang.</p>
           <button class="ui-btn is-primary ui-back-btn" style="align-self:flex-start; margin-top:10px;">KEMBALI KE MENU</button>
@@ -1602,7 +1779,7 @@
       };
 
       const updateHeroMeta = (id) => {
-        const meta = global.getCharMeta ? global.getCharMeta(id) : { tier: 'B', tagline: 'Petarung Tangguh' };
+        const meta = global.getCharMeta ? global.getCharMeta(id) : { tier: 'B', tagline: 'Karakter Tangguh' };
         const name = (global.SHORT && global.SHORT[id]) || id.toUpperCase();
         const nameEl = document.getElementById('ui-hero-name');
         const tagEl = document.getElementById('ui-hero-tagline');
@@ -1613,31 +1790,6 @@
         if (tagEl) tagEl.textContent = meta.tagline || '';
         if (tierEl) tierEl.textContent = 'TIER ' + (meta.tier || 'B');
         if (auraEl) auraEl.style.display = 'none';
-      };
-
-      const getSilhouette = (ch, charId, fid, color) => {
-        const key = charId + ':' + fid + ':' + color;
-        if (silCache.has(key)) return silCache.get(key);
-        const fd = ch && ch.atlas && ch.atlas.frames && ch.atlas.frames[fid];
-        if (!fd || !ch.img) return null;
-        const hs = ch.atlas.hs || 1;
-        const off = document.createElement('canvas');
-        off.width = Math.max(1, Math.round(fd.w * hs));
-        off.height = Math.max(1, Math.round(fd.h * hs));
-        const octx = off.getContext('2d');
-        octx.imageSmoothingEnabled = false;
-        octx.drawImage(ch.img, fd.x * hs, fd.y * hs, fd.w * hs, fd.h * hs, 0, 0, off.width, off.height);
-        octx.globalCompositeOperation = 'source-in';
-        octx.fillStyle = color;
-        octx.fillRect(0, 0, off.width, off.height);
-        silCache.set(key, off);
-        return off;
-      };
-
-      const drawSilFrame = (sil, fd, cx, baseY, scale) => {
-        if (!sil || !fd) return;
-        const pv = fd.pivot || [fd.w / 2, fd.h];
-        ctx.drawImage(sil, 0, 0, sil.width, sil.height, cx - pv[0] * scale, baseY - pv[1] * scale, fd.w * scale, fd.h * scale);
       };
 
       const swapTo = (nextIdx) => {
@@ -1774,25 +1926,14 @@
         ctx.clearRect(0, 0, cw, chPx);
         ctx.imageSmoothingEnabled = false;
 
-        if (flashFrames > 0 && !reducedMotion) {
-          const wSil = getSilhouette(ch, charId, fid, '#FFFFFF');
-          drawSilFrame(wSil, fd, cx, baseY, scale);
-          flashFrames--;
-        } else {
-          // Hard drop shadow (-10px, +8px) * scale at 60% opacity
-          const bSil = getSilhouette(ch, charId, fid, '#050505');
-          ctx.save();
-          ctx.globalAlpha = 0.6;
-          drawSilFrame(bSil, fd, cx - 10 * scale, baseY + 8 * scale, scale);
-          ctx.restore();
-
-          // Hard yellow rim light (+4px, -4px) * scale
-          const ySil = getSilhouette(ch, charId, fid, '#FFD54A');
-          drawSilFrame(ySil, fd, cx + 4 * scale, baseY - 4 * scale, scale);
-
-          // Actual sprite
-          this.drawSpriteFrame(ctx, ch, fid, cx, baseY, scale);
-        }
+        this.drawSplash(ctx, ch, charId, fid, {
+          cx,
+          baseY,
+          scale,
+          flash: flashFrames > 0 && !reducedMotion,
+          cache: silCache
+        });
+        if (flashFrames > 0 && !reducedMotion) flashFrames--;
 
         tickCount++;
       };
@@ -1832,40 +1973,53 @@
     },
 
     /* -----------------------------------------------------------------
-       Character Select Logic & Runtime Portraits
+       Character Select Logic, Runtime Portraits & Shared Splash
        ----------------------------------------------------------------- */
-    renderCharGrid(container, onSelect) {
+    renderCharGrid(container, onSelect, onHover) {
       const grid = container.querySelector('#ui-cs-grid');
       if (!grid || !global.G || !global.G.chars) return;
       grid.innerHTML = '';
 
+      const canHover = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
       const charIds = Object.keys(global.G.chars);
       charIds.forEach(id => {
         const meta = global.getCharMeta ? global.getCharMeta(id) : { tier: 'B' };
-        const tile = document.createElement('div');
-        tile.className = 'ui-cs-tile';
+        const shortName = (global.SHORT && global.SHORT[id]) || id.toUpperCase();
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'cs-tile';
+        tile.setAttribute('data-char', id);
+        tile.setAttribute('role', 'option');
+        tile.setAttribute('aria-label', `${shortName}, Tier ${meta.tier || 'B'}`);
         if (id === this.session.p1) tile.classList.add('is-p1');
         if (id === this.session.cpu) tile.classList.add('is-cpu');
 
         const thumb = document.createElement('canvas');
-        thumb.className = 'ui-cs-thumb-canvas';
-        thumb.width = 60;
-        thumb.height = 60;
+        thumb.className = 'cs-thumb-canvas';
+        thumb.width = 84;
+        thumb.height = 84;
         this.renderPortraitToCanvas(thumb, id);
 
-        tile.appendChild(thumb);
-        tile.insertAdjacentHTML("beforeend", `
-          <span class="ui-cs-tile-name">${(global.SHORT && global.SHORT[id]) || id}</span>
-          <span class="ui-cs-tile-tier">TIER ${meta.tier || 'B'}</span>
-        `);
+        const box = document.createElement('div');
+        box.className = 'cs-tile-box';
+        box.appendChild(thumb);
+        box.insertAdjacentHTML('beforeend',
+          `<span class="cs-mark cs-mark-p1" aria-hidden="true"></span>` +
+          `<span class="cs-mark cs-mark-cpu" aria-hidden="true"></span>`
+        );
 
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'cs-tile-name';
+        nameSpan.textContent = shortName;
+
+        tile.appendChild(box);
+        tile.appendChild(nameSpan);
+
+        if (canHover && typeof onHover === 'function') {
+          tile.addEventListener('pointerenter', () => onHover(id));
+        }
         tile.onclick = () => {
-          this.playSfx('tick');
-          container.querySelectorAll('.ui-cs-tile').forEach(t => {
-            t.classList.remove('is-p1', 'is-cpu');
-          });
-          onSelect(id);
-          tile.classList.add('is-p1');
+          if (typeof onSelect === 'function') onSelect(id);
         };
         grid.appendChild(tile);
       });
@@ -1899,6 +2053,57 @@
       return true;
     },
 
+    getSplashSilhouette(cache, ch, charId, fid, color) {
+      const key = charId + ':' + fid + ':' + color;
+      if (cache && cache.has(key)) return cache.get(key);
+      const fd = ch && ch.atlas && ch.atlas.frames && ch.atlas.frames[fid];
+      if (!fd || !ch.img) return null;
+      const hs = ch.atlas.hs || 1;
+      const off = document.createElement('canvas');
+      off.width = Math.max(1, Math.round(fd.w * hs));
+      off.height = Math.max(1, Math.round(fd.h * hs));
+      const octx = off.getContext('2d');
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(ch.img, fd.x * hs, fd.y * hs, fd.w * hs, fd.h * hs, 0, 0, off.width, off.height);
+      octx.globalCompositeOperation = 'source-in';
+      octx.fillStyle = color;
+      octx.fillRect(0, 0, off.width, off.height);
+      if (cache) cache.set(key, off);
+      return off;
+    },
+
+    // Helper splash bersama Main Menu & Pilih Karakter: bayangan hitam keras + rim light kuning + sprite asli (atau hit-flash putih)
+    drawSplash(ctx, ch, charId, frameId, opts) {
+      const fd = ch && ch.atlas && ch.atlas.frames && ch.atlas.frames[frameId];
+      if (!fd || !ch.img) return false;
+      const cx = opts.cx, baseY = opts.baseY, scale = opts.scale, cache = opts.cache;
+      const pv = fd.pivot || [fd.w / 2, fd.h];
+      const drawSil = (sil, dx, dy) => {
+        if (!sil) return;
+        ctx.drawImage(sil, 0, 0, sil.width, sil.height, dx - pv[0] * scale, dy - pv[1] * scale, fd.w * scale, fd.h * scale);
+      };
+
+      if (opts.flash) {
+        drawSil(this.getSplashSilhouette(cache, ch, charId, frameId, '#FFFFFF'), cx, baseY);
+        return true;
+      }
+
+      // Hard drop shadow (-10px, +8px) * scale at 60% opacity
+      const bSil = this.getSplashSilhouette(cache, ch, charId, frameId, '#050505');
+      if (bSil) {
+        ctx.save();
+        ctx.globalAlpha = 0.6;
+        drawSil(bSil, cx - 10 * scale, baseY + 8 * scale);
+        ctx.restore();
+      }
+
+      // Hard yellow rim light (+4px, -4px) * scale
+      const ySil = this.getSplashSilhouette(cache, ch, charId, frameId, '#FFD54A');
+      drawSil(ySil, cx + 4 * scale, baseY - 4 * scale);
+
+      return this.drawSpriteFrame(ctx, ch, frameId, cx, baseY, scale);
+    },
+
     renderPortraitToCanvas(canvas, charId) {
       if (!canvas || !global.G || !global.G.chars || !global.G.chars[charId]) return;
       const ch = global.G.chars[charId];
@@ -1916,78 +2121,230 @@
       ctx.drawImage(ch.img, fd.x * hs, fd.y * hs, fd.w * hs, srcH * hs, (canvas.width - dw) / 2, 0, dw, dh);
     },
 
-    updateCharDetail(container, charId) {
+    renderSegBar(el, norm) {
+      if (!el) return;
+      const filled = Math.max(1, Math.min(10, Math.round((norm || 0) * 10)));
+      if (!el.children || el.children.length !== 10) {
+        el.innerHTML = '';
+        for (let i = 0; i < 10; i++) {
+          const seg = document.createElement('span');
+          seg.className = 'fx-seg';
+          seg.style.transitionDelay = (i * 25) + 'ms';
+          el.appendChild(seg);
+        }
+      }
+      for (let i = 0; i < 10; i++) {
+        el.children[i].classList.toggle('is-filled', i < filled);
+      }
+    },
+
+    updateCharDetail(container, charId, animate) {
       if (!global.G || !global.G.chars || !global.G.chars[charId]) return;
       const ch = global.G.chars[charId];
-      const meta = global.getCharMeta ? global.getCharMeta(charId, ch.def) : { tier: 'B', desc: '' };
-      const stats = global.getCharStats ? global.getCharStats(ch.def) : { atkNorm: 0.5, spdNorm: 0.5, defNorm: 0.5, atkRaw: 1, spdRaw: 1, defRaw: 1 };
+      const meta = global.getCharMeta ? global.getCharMeta(charId, ch.def) : { tier: 'B', tagline: '', desc: '' };
+      const stats = global.getCharStats ? global.getCharStats(ch.def) : { atkNorm: 0.5, spdNorm: 0.5, defNorm: 0.5 };
+      const reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const nameEl = q(container, '#ui-cs-name');
-      if (nameEl) nameEl.textContent = (global.SHORT && global.SHORT[charId]) || charId.toUpperCase();
-      const tierEl = q(container, '#ui-cs-tier');
-      if (tierEl) {
-        tierEl.textContent = 'TIER ' + (meta.tier || 'B');
-        tierEl.className = 'ui-tier-pill ui-tier-' + (meta.tier || 'B');
-      }
-      const descEl = q(container, '#ui-cs-desc');
-      if (descEl) descEl.textContent = meta.desc || '';
+      const applyInfo = () => {
+        const nameEl = q(container, '#ui-cs-name');
+        if (nameEl) nameEl.textContent = (global.SHORT && global.SHORT[charId]) || charId.toUpperCase();
+        const tierEl = q(container, '#ui-cs-tier');
+        if (tierEl) tierEl.textContent = 'TIER ' + (meta.tier || 'B');
+        const tagEl = q(container, '#ui-cs-tagline');
+        if (tagEl) tagEl.textContent = meta.tagline || 'KARAKTER TANGGUH';
+        const descEl = q(container, '#ui-cs-desc');
+        if (descEl) descEl.textContent = meta.desc || '';
 
-      const atkBar = q(container, '#ui-stat-atk');
-      const spdBar = q(container, '#ui-stat-spd');
-      const defBar = q(container, '#ui-stat-def');
-      if (atkBar) atkBar.style.width = (stats.atkNorm * 100) + '%';
-      if (spdBar) spdBar.style.width = (stats.spdNorm * 100) + '%';
-      if (defBar) defBar.style.width = (stats.defNorm * 100) + '%';
+        this.renderSegBar(q(container, '#ui-stat-atk'), stats.atkNorm);
+        this.renderSegBar(q(container, '#ui-stat-spd'), stats.spdNorm);
+        this.renderSegBar(q(container, '#ui-stat-def'), stats.defNorm);
 
-      const rawAtk = q(container, '#ui-raw-atk');
-      const rawSpd = q(container, '#ui-raw-spd');
-      const rawDef = q(container, '#ui-raw-def');
-      if (rawAtk) rawAtk.textContent = 'x' + stats.atkRaw.toFixed(2);
-      if (rawSpd) rawSpd.textContent = 'x' + stats.spdRaw.toFixed(2);
-      if (rawDef) rawDef.textContent = 'x' + stats.defRaw.toFixed(2);
+        const skill = meta.skill || { name: 'Skill Khusus', text: 'Jurus khusus karakter.', cost: 20 };
+        const ult = meta.ult || { name: 'Ultimate', text: 'Jurus pamungkas karakter.', cost: 50 };
+        const mName = q(container, '#ui-move-name');
+        const mText = q(container, '#ui-move-text');
+        const mCost = q(container, '#ui-move-cost');
+        if (mName) mName.textContent = skill.name || 'Skill';
+        if (mText) mText.textContent = skill.text || '';
+        if (mCost) mCost.textContent = (skill.cost || 20) + ' ENERGI';
 
-      const move = meta.skill || { name: 'Skill', text: '', cost: 20 };
-      const mName = q(container, '#ui-move-name');
-      const mText = q(container, '#ui-move-text');
-      const mCost = q(container, '#ui-move-cost');
-      if (mName) mName.textContent = move.name || 'Jurus';
-      if (mText) mText.textContent = move.text || '';
-      if (mCost) mCost.textContent = (move.cost || 20) + ' Energi';
+        const uName = q(container, '#ui-ult-name');
+        const uText = q(container, '#ui-ult-text');
+        const uCost = q(container, '#ui-ult-cost');
+        if (uName) uName.textContent = ult.name || 'Ultimate';
+        if (uText) uText.textContent = ult.text || '';
+        if (uCost) uCost.textContent = (ult.cost || (global.ULTC || 50)) + ' ENERGI';
+      };
 
       const p1Lbl = q(container, '#ui-p1-label');
       const cpuLbl = q(container, '#ui-cpu-label');
       if (p1Lbl) p1Lbl.textContent = (global.SHORT && global.SHORT[this.session.p1]) || this.session.p1;
       if (cpuLbl) cpuLbl.textContent = (global.SHORT && global.SHORT[this.session.cpu]) || this.session.cpu;
 
-      this.startCharPreview(charId);
+      const inner = q(container, '#cs-info-inner');
+      if (this._csInfoTimer) { clearTimeout(this._csInfoTimer); this._csInfoTimer = null; }
+      if (animate && inner && !reducedMotion) {
+        inner.classList.add('cs-fading');
+        this._csInfoTimer = setTimeout(() => {
+          applyInfo();
+          inner.classList.remove('cs-fading');
+        }, 80);
+      } else {
+        applyInfo();
+      }
+
+      this.startCharPreview(charId, animate);
     },
 
-    startCharPreview(charId) {
-      this.stopCharPreview();
+    startCharPreview(charId, animate) {
       const cv = document.getElementById('ui-cs-preview-canvas');
       if (!cv || !global.G || !global.G.chars || !global.G.chars[charId]) return;
+      const wipeEl = document.getElementById('cs-swap-wipe');
+      const reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Reuse running preview loop when swapping characters for smooth transition
+      if (this._csPreviewCtrl && this._csPreviewCtrl.cv === cv) {
+        this._csPreviewCtrl.swapTo(charId, animate && !reducedMotion);
+        return;
+      }
+
+      this.stopCharPreview();
       const ctx = cv.getContext('2d');
-      const ch = global.G.chars[charId];
-      let frame = 0;
+      const wrap = cv.parentElement;
+      const silCache = new Map();
+      let cw = 600, chPx = 500, dpr = 1, vw = 1280, vh = 720;
+
+      const measure = () => {
+        vw = window.innerWidth || 1280;
+        vh = window.innerHeight || 720;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = (wrap && wrap.clientWidth) || (vw * 0.56);
+        chPx = (wrap && wrap.clientHeight) || (vh * 0.72);
+        if (cw < 10) cw = vw * 0.56;
+        if (chPx < 10) chPx = vh * 0.72;
+        cv.width = Math.round(cw * dpr);
+        cv.height = Math.round(chPx * dpr);
+      };
+      measure();
+      let ro = null;
+      if (typeof ResizeObserver !== 'undefined' && wrap) {
+        ro = new ResizeObserver(measure);
+        ro.observe(wrap);
+      }
+      window.addEventListener('resize', measure);
+
+      let activeCharId = charId;
+      let tickCount = 0;
+      let flashFrames = 6;
       let lastT = performance.now();
+      let t1 = null, t2 = null, t3 = null;
+
+      const swapTo = (nextId, doAnim) => {
+        if (t1) clearTimeout(t1);
+        if (t2) clearTimeout(t2);
+        if (t3) clearTimeout(t3);
+        if (!doAnim) {
+          activeCharId = nextId;
+          tickCount = 0;
+          flashFrames = reducedMotion ? 0 : 6;
+          return;
+        }
+        cv.classList.add('cs-hero-out');
+        t1 = setTimeout(() => {
+          if (wipeEl) wipeEl.classList.add('is-active');
+          activeCharId = nextId;
+          tickCount = 0;
+          flashFrames = 6;
+          cv.classList.remove('cs-hero-out');
+          cv.classList.add('cs-hero-in');
+          t2 = setTimeout(() => {
+            if (wipeEl) wipeEl.classList.remove('is-active');
+          }, 100);
+          t3 = setTimeout(() => {
+            cv.classList.remove('cs-hero-in');
+          }, 220);
+        }, 160);
+      };
 
       const loop = (now) => {
         if (!this.cur || this.cur.id !== 'character') return;
         this.previewAnimReq = requestAnimationFrame(loop);
+        if (typeof document !== 'undefined' && document.hidden) return;
         if (now - lastT < 32) return;
         lastT = now;
 
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        const fid = this.animFrameId(ch, ['idle'], frame * 10);
-        const hsc = (ch.def && ch.def.sc) || 1;
-        const fh = (ch.atlas.frames[fid] && ch.atlas.frames[fid].h) || 100;
-        this.drawSpriteFrame(ctx, ch, fid, cv.width / 2, cv.height - 10, Math.min(3, (cv.height - 24) / (fh * hsc)) * hsc);
-        frame++;
+        const ch = global.G.chars[activeCharId];
+        if (!ch || !ch.atlas || !ch.img) return;
+
+        let targetH, cx, baseY;
+        if (vh > vw) {
+          // Portrait
+          targetH = vh * 0.30;
+          cx = cw * 0.50;
+          baseY = chPx * 0.92;
+        } else if (vh <= 480) {
+          // Mobile landscape
+          targetH = vh * 0.56;
+          cx = cw * 0.52;
+          baseY = chPx * 0.94;
+        } else {
+          // Desktop & Tablet landscape
+          targetH = vh * 0.62;
+          cx = cw * 0.52;
+          baseY = chPx * 0.94;
+        }
+
+        const fid = this.animFrameId(ch, ['idle'], tickCount * 2);
+        const idle0 = this.animFrameId(ch, ['idle'], 0) || fid;
+        const fdRef = (idle0 && ch.atlas.frames[idle0]) || (fid && ch.atlas.frames[fid]);
+        if (!fid || !fdRef) return;
+
+        const fh = fdRef.h || 100;
+        const scale = Math.max(0.5, Math.min(7, Math.round((targetH / fh) * 4) / 4));
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cw, chPx);
+        ctx.imageSmoothingEnabled = false;
+
+        this.drawSplash(ctx, ch, activeCharId, fid, {
+          cx,
+          baseY,
+          scale,
+          flash: flashFrames > 0 && !reducedMotion,
+          cache: silCache
+        });
+        if (flashFrames > 0 && !reducedMotion) flashFrames--;
+
+        tickCount++;
       };
       this.previewAnimReq = requestAnimationFrame(loop);
+
+      this._csPreviewCtrl = {
+        cv,
+        swapTo,
+        cleanup: () => {
+          if (this.previewAnimReq) { cancelAnimationFrame(this.previewAnimReq); this.previewAnimReq = null; }
+          if (ro) { ro.disconnect(); ro = null; }
+          window.removeEventListener('resize', measure);
+          if (t1) clearTimeout(t1);
+          if (t2) clearTimeout(t2);
+          if (t3) clearTimeout(t3);
+          silCache.clear();
+          cv.classList.remove('cs-hero-out', 'cs-hero-in');
+          if (wipeEl) wipeEl.classList.remove('is-active');
+        }
+      };
     },
 
     stopCharPreview() {
+      if (this._csInfoTimer) {
+        clearTimeout(this._csInfoTimer);
+        this._csInfoTimer = null;
+      }
+      if (this._csPreviewCtrl) {
+        this._csPreviewCtrl.cleanup();
+        this._csPreviewCtrl = null;
+      }
       if (this.previewAnimReq) {
         cancelAnimationFrame(this.previewAnimReq);
         this.previewAnimReq = null;
