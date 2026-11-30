@@ -371,14 +371,14 @@
         exit() { sPressStart.classList.remove('is-active'); }
       };
 
-      // 3. Main Menu Screen (AAA Fighting Game Asymmetrical Layout)
+      // 3. Main Menu Screen (AAA Fighting Game Asymmetrical Layout — Deduplicated)
       const sMain = this.createScreenElement(root, 'main', `
         <div class="mm-base" aria-hidden="true"></div>
         <div class="mm-plane" aria-hidden="true">
           <svg class="mm-svg-land" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
             <defs>
               <pattern id="mm-hatch-pat" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
-                <line x1="0" y1="0" x2="0" y2="18" stroke="#3A3A38" stroke-width="1" stroke-opacity="0.35"/>
+                <line x1="0" y1="0" x2="0" y2="18" stroke="#3A3A38" stroke-width="1" stroke-opacity="0.22"/>
               </pattern>
               <clipPath id="mm-plane-clip">
                 <polygon points="700,0 1920,0 1920,1080 440,1080"/>
@@ -390,7 +390,7 @@
           <svg class="mm-svg-port" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
             <defs>
               <pattern id="mm-hatch-pat-p" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
-                <line x1="0" y1="0" x2="0" y2="18" stroke="#3A3A38" stroke-width="1" stroke-opacity="0.35"/>
+                <line x1="0" y1="0" x2="0" y2="18" stroke="#3A3A38" stroke-width="1" stroke-opacity="0.22"/>
               </pattern>
               <clipPath id="mm-plane-clip-p">
                 <polygon points="0,520 1080,360 1080,1920 0,1920"/>
@@ -405,29 +405,11 @@
           <svg class="mm-svg-land" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
             <polygon class="mm-slab-main" points="1180,0 1470,0 1200,1080 910,1080" fill="#FFD54A"/>
             <polygon class="mm-slab-stripe" points="1500,0 1526,0 1256,1080 1230,1080" fill="#F5F5F0"/>
-            <polygon class="mm-slab-outline" points="1580,0 1920,0 1920,1080 1310,1080" fill="none" stroke="#FFD54A" stroke-width="2" stroke-opacity="0.55"/>
-            <g class="mm-slab-idle-lines" stroke="#FFD54A" stroke-width="2" stroke-opacity="0.25">
-              <line x1="1150" y1="-100" x2="880" y2="1180"/>
-              <line x1="1490" y1="-100" x2="1220" y2="1180"/>
-            </g>
-            <g class="mm-corner-bracket" fill="none" stroke="#F5F5F0" stroke-width="3">
-              <polyline points="1787,43 1843,43 1843,99"/>
-              <polyline points="1773,57 1829,57 1829,113"/>
-            </g>
           </svg>
           <svg class="mm-svg-port" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
             <polygon class="mm-slab-main" points="0,430 1080,270 1080,420 0,580" fill="#FFD54A"/>
             <polygon class="mm-slab-stripe" points="0,600 1080,440 1080,466 0,626" fill="#F5F5F0"/>
           </svg>
-        </div>
-
-        <div class="mm-ghost" aria-hidden="true">
-          <div class="mm-ghost-text" id="ui-hero-ghost">CEO SAWIT</div>
-        </div>
-
-        <div class="mm-beams" aria-hidden="true">
-          <div class="mm-beam mm-beam-1"></div>
-          <div class="mm-beam mm-beam-2"></div>
         </div>
 
         <div class="mm-hero-wrap" aria-hidden="true">
@@ -453,7 +435,6 @@
           <div class="mm-tier-pill" id="ui-hero-tier">TIER S</div>
           <div class="ui-hero-name" id="ui-hero-name">CEO SAWIT</div>
           <div class="ui-hero-tagline" id="ui-hero-tagline">Raja Monopoli Perkebunan</div>
-          <div class="mm-tags" id="ui-hero-tags"></div>
           <div class="mm-indicators" id="ui-hero-indicators" role="tablist" aria-label="Pilih Karakter Showcase"></div>
         </div>
 
@@ -463,33 +444,21 @@
               <span class="mm-logo-fighter">FIGHTER</span><span class="mm-logo-2d">2D</span>
             </div>
             <div class="mm-logo-bar"><span class="mm-logo-cap"></span></div>
-            <div class="mm-logo-tagline">RETRO ARCADE BRAWLER</div>
           </div>
 
           <nav class="mm-menu-list" aria-label="Menu Utama">
-            <button class="mm-btn is-selected" id="ui-btn-play" data-idx="0">
+            <button class="fx-btn mm-btn is-selected" id="ui-btn-play" data-idx="0">
               <span>BERTANDING</span>
-              <span class="mm-chev" aria-hidden="true">▶▶</span>
             </button>
-            <button class="mm-btn" id="ui-btn-training" data-idx="1">
-              <span>LATIHAN</span>
-              <span class="mm-chev" aria-hidden="true">▶▶</span>
-            </button>
-            <button class="mm-btn is-disabled" aria-disabled="true" tabindex="-1">
+            <button class="fx-btn mm-btn is-disabled" aria-disabled="true" tabindex="-1">
               <span>MODE CERITA</span>
               <span class="mm-badge-disabled">SEGERA</span>
             </button>
-            <button class="mm-btn" id="ui-btn-versus-quick" data-idx="2">
-              <span>VERSUS 1V1</span>
-              <span class="mm-chev" aria-hidden="true">▶▶</span>
-            </button>
-            <button class="mm-btn" id="ui-btn-settings" data-idx="3">
+            <button class="fx-btn mm-btn" id="ui-btn-settings" data-idx="1">
               <span>PENGATURAN</span>
-              <span class="mm-chev" aria-hidden="true">▶▶</span>
             </button>
-            <button class="mm-btn" id="ui-btn-credits" data-idx="4">
+            <button class="fx-btn mm-btn" id="ui-btn-credits" data-idx="2">
               <span>KREDIT</span>
-              <span class="mm-chev" aria-hidden="true">▶▶</span>
             </button>
           </nav>
 
@@ -498,7 +467,7 @@
 
         <div class="ui-top-bar">
           <div class="ui-top-actions">
-            <span class="mm-version">v1.2.0 • 686e3be</span>
+            <span class="mm-version">v1.2.0</span>
             <button class="mm-util-btn" id="ui-main-snd" aria-label="Suara">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
             </button>
@@ -510,16 +479,6 @@
       `);
 
       on(sMain, '#ui-btn-play', () => { self.playSfx('confirm'); self.go('mode'); });
-      on(sMain, '#ui-btn-training', () => {
-        self.playSfx('confirm');
-        self.session.mode = 'training';
-        self.go('character');
-      });
-      on(sMain, '#ui-btn-versus-quick', () => {
-        self.playSfx('confirm');
-        self.session.mode = 'versus';
-        self.go('character');
-      });
       on(sMain, '#ui-btn-settings', () => { self.playSfx('confirm'); self.go('settings', { from: 'main' }); });
       on(sMain, '#ui-btn-credits', () => { self.playSfx('confirm'); self.go('credits'); });
 
@@ -584,7 +543,6 @@
           updateSndIcon();
           setSelected(selIdx, false);
 
-          // Wait for fonts before triggering entrance animation (avoid font flash)
           const triggerEnter = () => {
             if (!sMain.classList.contains('is-active')) return;
             sMain.classList.add('mm-entered');
@@ -625,87 +583,230 @@
         }
       };
 
-      // 4. Mode Select Screen
+      // 4. Mode Select Screen (Left 4-row list + Right contextual detail panel)
+      const MODE_META = {
+        single: {
+          title: 'SINGLE PLAYER',
+          desc: 'Pertarungan duel 1 lawan 1 klasik menghadapi kecerdasan bot.',
+          showLevel: true,
+          showMany: false
+        },
+        versus: {
+          title: 'VERSUS 1V1',
+          desc: 'Pilih petarung P1 dan lawan CPU bebas untuk laga unjuk kemampuan.',
+          showLevel: true,
+          showMany: false
+        },
+        many: {
+          title: '1 VS BANYAK',
+          desc: 'Hadapi kerumunan musuh sekaligus dengan mekanik cleave & token serang.',
+          showLevel: true,
+          showMany: true
+        },
+        training: {
+          title: 'LATIHAN',
+          desc: 'Uji coba jurus dan combo tanpa batas waktu bersama dummy sasaran.',
+          showLevel: false,
+          showMany: false
+        }
+      };
+
       const sMode = this.createScreenElement(root, 'mode', `
-        <div class="ui-bg-lines"></div>
-        <div class="ui-nav-bar">
-          <button class="ui-btn is-icon ui-back-btn">◀ KEMBALI</button>
-          <h1 class="ui-screen-title">PILIH MODE PERTANDINGAN</h1>
-          <span class="ui-screen-badge">ARENA</span>
+        <div class="md-base" aria-hidden="true"></div>
+        <div class="md-plane" aria-hidden="true">
+          <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+            <polygon points="700,0 1920,0 1920,1080 440,1080" fill="#141414"/>
+            <polygon points="700,0 756,0 496,1080 440,1080" fill="#FFD54A"/>
+          </svg>
+        </div>
+        <div class="md-plate" aria-hidden="true">
+          <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+            <polygon points="0,930 1920,830 1920,1080 0,1080" fill="#050505"/>
+            <line x1="0" y1="930" x2="1920" y2="830" stroke="#FFD54A" stroke-width="4"/>
+          </svg>
         </div>
 
-        <div class="ui-mode-grid">
-          <div class="ui-mode-card" data-mode="single">
-            <h2 class="ui-mode-title">SINGLE PLAYER</h2>
-            <p class="ui-mode-desc">Pertarungan duel 1 lawan 1 klasik menghadapi kecerdasan bot.</p>
-            <span class="ui-mode-badge">Best of 3</span>
+        <header class="md-top-bar">
+          <button class="fx-btn-back ui-back-btn"><span>◀ KEMBALI</span></button>
+          <div class="md-title-wrap">
+            <h1 class="md-title">PILIH MODE</h1>
+            <div class="md-title-bar"></div>
           </div>
+        </header>
 
-          <div class="ui-mode-card" data-mode="versus">
-            <h2 class="ui-mode-title">VERSUS 1V1</h2>
-            <p class="ui-mode-desc">Pilih petarung P1 dan lawan CPU bebas untuk laga unjuk kemampuan.</p>
-            <span class="ui-mode-badge">Duel Bebas</span>
-          </div>
+        <div class="md-layout">
+          <nav class="md-list-col" aria-label="Daftar Mode Pertandingan">
+            <button class="fx-btn md-mode-btn" data-mode="single">
+              <span>SINGLE PLAYER</span>
+              <span class="md-format-pill">Best of 3</span>
+            </button>
+            <button class="fx-btn md-mode-btn" data-mode="versus">
+              <span>VERSUS 1V1</span>
+              <span class="md-format-pill">Duel Bebas</span>
+            </button>
+            <button class="fx-btn md-mode-btn" data-mode="many">
+              <span>1 VS BANYAK</span>
+              <span class="md-format-pill" id="ui-many-badge">1 vs 3 Musuh</span>
+            </button>
+            <button class="fx-btn md-mode-btn" data-mode="training">
+              <span>LATIHAN</span>
+              <span class="md-format-pill">Tanpa Timer</span>
+            </button>
+          </nav>
 
-          <div class="ui-mode-card" data-mode="many">
-            <h2 class="ui-mode-title">1 VS BANYAK</h2>
-            <p class="ui-mode-desc">Hadapi kerumunan musuh sekaligus dengan mekanik cleave & token serang.</p>
-            <span class="ui-mode-badge" id="ui-many-badge">1 vs 3 Musuh</span>
-          </div>
+          <section class="md-detail-col" aria-live="polite">
+            <div class="md-detail-inner" id="md-detail-inner">
+              <h2 class="md-detail-name" id="md-detail-name">SINGLE PLAYER</h2>
+              <div class="md-detail-bar"></div>
+              <p class="md-detail-desc" id="md-detail-desc">Pertarungan duel 1 lawan 1 klasik menghadapi kecerdasan bot.</p>
 
-          <div class="ui-mode-card" data-mode="training">
-            <h2 class="ui-mode-title">LATIHAN</h2>
-            <p class="ui-mode-desc">Uji coba jurus dan combo tanpa batas waktu bersama dummy sasaran.</p>
-            <span class="ui-mode-badge">Tanpa Timer</span>
-          </div>
-        </div>
+              <div class="md-options-wrap">
+                <div class="md-opt-block" id="ui-mode-level-wrap">
+                  <span class="md-opt-label">KESULITAN BOT</span>
+                  <div class="md-seg-group" id="ui-mode-level-tabs">
+                    <button class="md-seg-btn" data-level="easy"><span>MUDAH</span></button>
+                    <button class="md-seg-btn is-active" data-level="normal"><span>NORMAL</span></button>
+                    <button class="md-seg-btn" data-level="hard"><span>SUSAH</span></button>
+                  </div>
+                </div>
 
-        <div class="ui-mode-options-bar">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:12px; color:var(--tx-dim);">TINGKAT KESULITAN BOT:</span>
-            <div class="ui-tab-segmented" id="ui-mode-level-tabs">
-              <button class="ui-tab-btn" data-level="easy">MUDAH</button>
-              <button class="ui-tab-btn is-active" data-level="normal">NORMAL</button>
-              <button class="ui-tab-btn" data-level="hard">SUSAH</button>
+                <div class="md-opt-block md-steppers-row" id="ui-many-steppers">
+                  <div class="md-stepper-box">
+                    <span class="md-opt-label">MUSUH</span>
+                    <div class="md-stepper-ctrl">
+                      <button class="md-step-btn" id="ui-btn-n-min" aria-label="Kurangi musuh"><span>−</span></button>
+                      <span class="md-step-val" id="ui-val-n">3</span>
+                      <button class="md-step-btn" id="ui-btn-n-plus" aria-label="Tambah musuh"><span>+</span></button>
+                    </div>
+                  </div>
+                  <div class="md-stepper-box">
+                    <span class="md-opt-label">TIM</span>
+                    <div class="md-stepper-ctrl">
+                      <button class="md-step-btn" id="ui-btn-t-min" aria-label="Kurangi tim"><span>−</span></button>
+                      <span class="md-step-val" id="ui-val-t">1</span>
+                      <button class="md-step-btn" id="ui-btn-t-plus" aria-label="Tambah tim"><span>+</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div id="ui-many-steppers" style="display:flex; gap:16px; align-items:center;">
-            <div class="ui-stepper">
-              <span style="font-size:12px; color:var(--tx-dim);">MUSUH:</span>
-              <button class="ui-btn ui-stepper-btn" id="ui-btn-n-min">-</button>
-              <span class="ui-stepper-val" id="ui-val-n">3</span>
-              <button class="ui-btn ui-stepper-btn" id="ui-btn-n-plus">+</button>
+            <div class="md-action-row">
+              <button class="fx-btn md-next-btn" id="ui-btn-mode-next">
+                <span>LANJUT ▶</span>
+              </button>
             </div>
-            <div class="ui-stepper">
-              <span style="font-size:12px; color:var(--tx-dim);">TIM:</span>
-              <button class="ui-btn ui-stepper-btn" id="ui-btn-t-min">-</button>
-              <span class="ui-stepper-val" id="ui-val-t">1</span>
-              <button class="ui-btn ui-stepper-btn" id="ui-btn-t-plus">+</button>
-            </div>
-          </div>
+          </section>
         </div>
       `);
 
-      on(sMode, '.ui-back-btn', () => self.back());
+      on(sMode, '.ui-back-btn', () => { self.playSfx('cancel'); self.back(); });
 
-      qa(sMode, '.ui-mode-card').forEach(card => {
-        card.onclick = () => {
-          self.session.mode = card.getAttribute('data-mode');
-          self.saveSession();
-          self.go('character');
+      const modeBtns = Array.prototype.slice.call(qa(sMode, '.md-mode-btn'));
+      const modeKeys = ['single', 'versus', 'many', 'training'];
+      let selectedMode = modeKeys.indexOf(self.session.mode) !== -1 ? self.session.mode : 'single';
+      let modeTickT = 0;
+      let fadeTimer = null;
+
+      const playModeTick = () => {
+        const now = performance.now();
+        if (now - modeTickT > 80) {
+          modeTickT = now;
+          self.playSfx('tick');
+        }
+      };
+
+      const renderModeDetail = (modeId, animate) => {
+        const meta = MODE_META[modeId] || MODE_META.single;
+        const inner = q(sMode, '#md-detail-inner');
+        const applyContent = () => {
+          const nameEl = q(sMode, '#md-detail-name');
+          const descEl = q(sMode, '#md-detail-desc');
+          const lvlWrap = q(sMode, '#ui-mode-level-wrap');
+          const manyWrap = q(sMode, '#ui-many-steppers');
+          if (nameEl) nameEl.textContent = meta.title;
+          if (descEl) descEl.textContent = meta.desc;
+          if (lvlWrap) lvlWrap.style.display = meta.showLevel ? '' : 'none';
+          if (manyWrap) manyWrap.style.display = meta.showMany ? '' : 'none';
         };
-      });
 
-      qa(sMode, '#ui-mode-level-tabs .ui-tab-btn').forEach(btn => {
+        if (animate && inner) {
+          inner.classList.add('md-fading');
+          if (fadeTimer) clearTimeout(fadeTimer);
+          fadeTimer = setTimeout(() => {
+            applyContent();
+            inner.classList.remove('md-fading');
+          }, 80);
+        } else {
+          applyContent();
+        }
+      };
+
+      const selectMode = (modeId, withTick, animate) => {
+        if (!MODE_META[modeId]) modeId = 'single';
+        const changed = selectedMode !== modeId;
+        selectedMode = modeId;
+        modeBtns.forEach(b => {
+          b.classList.toggle('is-selected', b.getAttribute('data-mode') === modeId);
+        });
+        if (changed || !animate) renderModeDetail(modeId, animate && changed);
+        if (withTick && changed) playModeTick();
+      };
+
+      const confirmMode = () => {
+        self.playSfx('confirm');
+        self.session.mode = selectedMode;
+        self.saveSession();
+        self.go('character');
+      };
+
+      modeBtns.forEach(btn => {
+        const m = btn.getAttribute('data-mode');
+        btn.addEventListener('pointerenter', () => {
+          selectMode(m, true, true);
+        });
+        btn.addEventListener('focus', () => {
+          selectMode(m, true, true);
+        });
         btn.onclick = () => {
-          qa(sMode, '#ui-mode-level-tabs .ui-tab-btn').forEach(b => b.classList.remove('is-active'));
-          btn.classList.add('is-active');
+          if (selectedMode === m) {
+            // Second click confirms on desktop; on touch tap selects first (user can tap LANJUT or tap again)
+            if (btn._tappedOnce) {
+              confirmMode();
+            } else {
+              btn._tappedOnce = true;
+              setTimeout(() => { btn._tappedOnce = false; }, 600);
+            }
+          } else {
+            selectMode(m, true, true);
+            btn._tappedOnce = true;
+            setTimeout(() => { btn._tappedOnce = false; }, 600);
+          }
+        };
+        btn.ondblclick = () => {
+          selectMode(m, false, false);
+          confirmMode();
+        };
+      });
+
+      on(sMode, '#ui-btn-mode-next', confirmMode);
+
+      // Level tabs
+      const syncLevelTabs = () => {
+        qa(sMode, '#ui-mode-level-tabs .md-seg-btn').forEach(b => {
+          b.classList.toggle('is-active', b.getAttribute('data-level') === self.session.level);
+        });
+      };
+      qa(sMode, '#ui-mode-level-tabs .md-seg-btn').forEach(btn => {
+        btn.onclick = () => {
+          self.playSfx('tick');
           self.session.level = btn.getAttribute('data-level');
+          syncLevelTabs();
           self.saveSession();
         };
       });
 
+      // Steppers for 1 vs many
       const updateSteppers = () => {
         const valN = q(sMode, '#ui-val-n');
         const valT = q(sMode, '#ui-val-t');
@@ -718,33 +819,81 @@
 
       on(sMode, '#ui-btn-n-min', (e) => {
         e.stopPropagation();
+        self.playSfx('tick');
         self.session.n = Math.max(1, self.session.n - 1);
         updateSteppers();
       });
       on(sMode, '#ui-btn-n-plus', (e) => {
         e.stopPropagation();
+        self.playSfx('tick');
         self.session.n = Math.min(10, self.session.n + 1);
         updateSteppers();
       });
       on(sMode, '#ui-btn-t-min', (e) => {
         e.stopPropagation();
+        self.playSfx('tick');
         self.session.t = Math.max(1, self.session.t - 1);
         updateSteppers();
       });
       on(sMode, '#ui-btn-t-plus', (e) => {
         e.stopPropagation();
+        self.playSfx('tick');
         self.session.t = Math.min(10, self.session.t + 1);
         updateSteppers();
       });
 
+      let modeKeyHandler = null;
       this.screens.mode = {
         id: 'mode',
         el: sMode,
         enter() {
+          sMode.classList.remove('md-exiting');
           sMode.classList.add('is-active');
+          selectedMode = MODE_META[self.session.mode] ? self.session.mode : 'single';
+          selectMode(selectedMode, false, false);
+          syncLevelTabs();
           updateSteppers();
+
+          const triggerEnter = () => {
+            if (!sMode.classList.contains('is-active')) return;
+            sMode.classList.add('md-entered');
+          };
+          if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+            Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 200))]).then(triggerEnter);
+          } else {
+            triggerEnter();
+          }
+
+          modeKeyHandler = (e) => {
+            if (!self.cur || self.cur.id !== 'mode' || self.locked) return;
+            if (e.code === 'ArrowDown') {
+              e.preventDefault();
+              const idx = modeKeys.indexOf(selectedMode);
+              selectMode(modeKeys[(idx + 1) % modeKeys.length], true, true);
+            } else if (e.code === 'ArrowUp') {
+              e.preventDefault();
+              const idx = modeKeys.indexOf(selectedMode);
+              selectMode(modeKeys[(idx - 1 + modeKeys.length) % modeKeys.length], true, true);
+            } else if (e.code === 'Enter') {
+              e.preventDefault();
+              confirmMode();
+            } else if (e.code === 'Backspace') {
+              e.preventDefault();
+              self.playSfx('cancel');
+              self.back();
+            }
+          };
+          window.addEventListener('keydown', modeKeyHandler);
         },
-        exit() { sMode.classList.remove('is-active'); }
+        exit() {
+          sMode.classList.add('md-exiting');
+          sMode.classList.remove('is-active', 'md-entered');
+          if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
+          if (modeKeyHandler) {
+            window.removeEventListener('keydown', modeKeyHandler);
+            modeKeyHandler = null;
+          }
+        }
       };
 
       // 5. Character Select Screen
@@ -1382,7 +1531,6 @@
       if (!charIds.length) return;
 
       const wrap = cv.parentElement;
-      const ghostEl = document.getElementById('ui-hero-ghost');
       const infoEl = document.getElementById('mm-info');
       const indEl = document.getElementById('ui-hero-indicators');
       const wipeEl = document.getElementById('mm-swap-wipe');
@@ -1390,18 +1538,6 @@
 
       const silCache = new Map();
       let cw = 800, chPx = 600, dpr = 1, vw = 1280, vh = 720;
-
-      const fitGhostName = () => {
-        if (!ghostEl) return;
-        ghostEl.style.fontSize = '';
-        if (vw < 600 && vh > vw) return; // hidden on mobile portrait
-        const maxW = vw * 0.62;
-        const sw = ghostEl.scrollWidth;
-        if (sw > maxW && sw > 0) {
-          const curFs = parseFloat(getComputedStyle(ghostEl).fontSize) || (vh * 0.34);
-          ghostEl.style.fontSize = Math.floor(curFs * (maxW / sw)) + 'px';
-        }
-      };
 
       const measureCanvas = () => {
         vw = window.innerWidth || 1280;
@@ -1413,7 +1549,6 @@
         if (chPx < 10) chPx = vh;
         cv.width = Math.round(cw * dpr);
         cv.height = Math.round(chPx * dpr);
-        fitGhostName();
       };
 
       measureCanvas();
@@ -1467,27 +1602,16 @@
       };
 
       const updateHeroMeta = (id) => {
-        const meta = global.getCharMeta ? global.getCharMeta(id) : { tier: 'B', tagline: 'Petarung Tangguh', tags: [] };
+        const meta = global.getCharMeta ? global.getCharMeta(id) : { tier: 'B', tagline: 'Petarung Tangguh' };
         const name = (global.SHORT && global.SHORT[id]) || id.toUpperCase();
         const nameEl = document.getElementById('ui-hero-name');
         const tagEl = document.getElementById('ui-hero-tagline');
         const tierEl = document.getElementById('ui-hero-tier');
-        const tagsEl = document.getElementById('ui-hero-tags');
         const auraEl = document.getElementById('ui-hero-aura');
 
         if (nameEl) nameEl.textContent = name;
         if (tagEl) tagEl.textContent = meta.tagline || '';
         if (tierEl) tierEl.textContent = 'TIER ' + (meta.tier || 'B');
-        if (ghostEl) {
-          ghostEl.textContent = name;
-          fitGhostName();
-        }
-        if (tagsEl) {
-          const tags = Array.isArray(meta.tags) ? meta.tags : [];
-          tagsEl.innerHTML = tags.map((t, idx) =>
-            (idx > 0 ? '<span class="mm-tag-sep">/</span>' : '') + `<span class="mm-tag-chip">${t}</span>`
-          ).join('');
-        }
         if (auraEl) auraEl.style.display = 'none';
       };
 
@@ -1531,7 +1655,6 @@
         }
 
         cv.classList.add('mm-hero-out');
-        if (ghostEl) ghostEl.classList.add('mm-fade');
         if (infoEl) infoEl.classList.add('mm-fade');
 
         swapTimer1 = setTimeout(() => {
@@ -1544,7 +1667,6 @@
 
           cv.classList.remove('mm-hero-out');
           cv.classList.add('mm-hero-in');
-          if (ghostEl) ghostEl.classList.remove('mm-fade');
           if (infoEl) infoEl.classList.remove('mm-fade');
 
           swapTimer2 = setTimeout(() => {
@@ -1692,7 +1814,6 @@
         silCache.clear();
         cv.classList.remove('mm-hero-out', 'mm-hero-in');
         if (wipeEl) wipeEl.classList.remove('is-active');
-        if (ghostEl) ghostEl.classList.remove('mm-fade');
         if (infoEl) infoEl.classList.remove('mm-fade');
         sMain.style.removeProperty('--px');
         sMain.style.removeProperty('--py');
