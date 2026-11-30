@@ -131,7 +131,7 @@ const CHARDEF={
    ult  :{anim:'skill_ultimate',fps:12,hit:[8,8],beam:true,ideal:80,reach:300,ry:[0,40],dur:9,cost:ULTC,dmg:8,drain:{n:6,every:5,dmg:5},chip:10,armor:true,kd:true,kb:5,end:40}
   }},
  sawit:{
-  color:'#ffb300',sarungGuard:true,djump:1,floatUlt:true,atk:1.35,def:.72,vs:{patrick:.12,default:.08,madura:.5,bro:.85},haki:{chance:.55,cd:45,dur:18},spd:1.3,dash:true,stunMul:.5,comboKd:6,armorAfter:45,downMul:.75,sc:1, // damage keluar x1.35, masuk x0.72 (dari Patrick cuma x0.12, dari Karakter 1 x0.08 = geli doang)
+  color:'#ffb300',sarungGuard:true,djump:1,floatUlt:true,atk:1.35,def:.72,vs:{patrick:.12,default:.08,madura:.5,bro:.85},autoDodge:{chance:.55,cd:45,dur:18},spd:1.3,dash:true,stunMul:.5,comboKd:6,armorAfter:45,downMul:.75,sc:1, // damage keluar x1.35, masuk x0.72 (dari Patrick cuma x0.12, dari Karakter 1 x0.08 = geli doang)
   anims:{idle:'idle',walk:A_(rng('r2_',1,6),10,true),hit:'hit',knock:'knockdown',getup:'getup',win:'victory',
          block:A_(['r6_06'],1,true),jump:A_(['r2_10'],1,true),dodge:A_(['r6_09'],1,true),dash:A_(['r2_09','r2_10','r2_11'],12,true)},
   moves:{
@@ -177,10 +177,10 @@ const CHARDEF={
                 rhino:{delay:54,speed:12,maxRun:900,dmg:14,carryDmg:1.5,every:8,wallDmg:16,maxCarry:120,stop:9,scale:1.25,big:true,pierce:true,antiAir:true,combo:true,text:'JAWA BEAST RAMPAGE COMBO!'}}}
   }},
  madura:{
-  color:'#d32f2f',sawitGuard:true,djump:1,atk:1.32,def:.75,vs:{patrick:.14,default:.10,sawit:.88,bro:.98},spinWin:true,spd:1.28,dash:true,dashCd:22,stunMul:.4,comboKd:6,armorAfter:50,downMul:.75,sc:1,
+  color:'#d32f2f',sawitGuard:true,djump:1,atk:1.32,def:.75,vs:{patrick:.14,default:.10,sawit:.88,bro:.98},autoDodge:{chance:.4,cd:60,dur:18},spinWin:true,spd:1.28,dash:true,dashCd:22,stunMul:.4,comboKd:6,armorAfter:50,downMul:.75,sc:1,
   ultGuard:{parryWin:16,parryMul:.2,luck:.15,dmgMul:.35,cd:360,armor:60,text:'SARUNG SAKTI!'},
   anims:{idle:'idle',walk:'walk',hit:'hit',knock:'knockdown',getup:'getup',win:'victory',
-         block:A_(['blk'],1,true),jump:A_(['jump'],1,true),dash:A_(['u00','u01','u02','u03','u04','u05'],14,true)},
+         block:A_(['blk'],1,true),jump:A_(['jump'],1,true),dodge:A_(['u02'],1,true),dash:A_(['u00','u01','u02','u03','u04','u05'],14,true)},
   moves:{
    punch:{anim:'punch',fps:16,hit:[1,1],rx:[10,62],dmg:6,stun:16,kb:1.2,stop:3,end:5},
    kick :{anim:'kick',fps:15,hit:[1,2],rx:[10,72],dmg:8,stun:18,kb:2.2,stop:4,end:6},
@@ -192,9 +192,9 @@ const CHARDEF={
           drain:{n:8,every:5,dmg:8,wait:28,pull:true,sarung:true,brutal:true},chip:15,armor:true,kd:true,kb:7,end:25,banner:'ULTI CAROK!'}
   }},
   bro:{
-   color:'#8e24aa',floatWin:true,djump:1,atk:1.38,def:.78,vs:{patrick:.15,default:.12,sawit:.68,madura:.58},spd:1.28,dash:true,dashCd:24,stunMul:.45,comboKd:6,armorAfter:48,downMul:.75,sc:1.35,
+   color:'#8e24aa',floatWin:true,djump:1,atk:1.38,def:.78,vs:{patrick:.15,default:.12,sawit:.68,madura:.58},autoDodge:{chance:.4,cd:60,dur:18},spd:1.28,dash:true,dashCd:24,stunMul:.45,comboKd:6,armorAfter:48,downMul:.75,sc:1.35,
    anims:{idle:'idle',walk:'walk',hit:'hit',knock:'knockdown',getup:'getup',win:'victory',
-          block:A_(['r0_15'],1,true),jump:A_(['r2_02'],1,true),dash:A_(['r5_05','r5_06'],12,true)},
+          block:A_(['r0_15'],1,true),jump:A_(['r2_02'],1,true),dodge:A_(['r5_05'],1,true),dash:A_(['r5_05','r5_06'],12,true)},
    moves:{
     punch:{anim:'punch',fps:15,hit:[2,4],rx:[10,60],dmg:6,stun:16,kb:1.2,stop:3,end:4},
     kick :{anim:'kick',fps:13,hit:[2,4],rx:[10,68],dmg:8,stun:18,kb:2.2,stop:4,end:5},
@@ -273,7 +273,7 @@ const SND={ctx:null,m:null,muted:false,nb:null,koBuf:null,koSrc:null,
    case'sawitfire':this.noise(.3,.3,3000,400,'bandpass');this.tone(420,160,.22,'sawtooth',.18);break;
    case'sawitthrow':this.noise(.7,.55,5000,250,'bandpass');this.tone(520,70,.6,'sawtooth',.38);this.tone(200,55,.7,'square',.16);this.say('Sawiiit!');break;
    case'sawitboom':this.noise(.8,.95,3200,60);this.tone(130,26,.8,'sawtooth',.65);this.tone(70,24,.9,'sine',.55);this.noise(.25,.5,6000,800,'highpass',.05);this.tone(300,50,.3,'square',.25,.12);break;
-   case'haki':this.noise(.22,.5,4200,500,'bandpass');this.tone(1100,260,.2,'sine',.2);this.tone(1760,1760,.3,'triangle',.1,.04);this.tone(2349,2349,.35,'triangle',.07,.1);break;
+   case'dodge':this.noise(.22,.5,4200,500,'bandpass');this.tone(1100,260,.2,'sine',.2);this.tone(1760,1760,.3,'triangle',.1,.04);this.tone(2349,2349,.35,'triangle',.07,.1);break;
    case'shatter':this.noise(.18,.5,5200,900,'bandpass');this.tone(220,70,.14,'square',.12);this.tone(1900,900,.1,'triangle',.08,.02);this.tone(2600,1200,.08,'sine',.05,.05);break;
    case'dash':this.noise(.2,.4,3200,700,'bandpass');this.tone(260,820,.14,'sawtooth',.07);break;
    case'sense':this.tone(1500,2100,.12,'sine',.06);break;
@@ -512,7 +512,7 @@ const animTicks=an=>Math.ceil(an.frames.length*60/an.fps);
 class Fighter{
  constructor(id,def,atlas,img,label,ctrl){this.id=id;this.def=def;this.A=atlas;this.img=img;this.label=label;this.ctrl=ctrl;this.wins=0;this.reset(0,1)}
  reset(x,face){
-  Object.assign(this,{x,ox:x,oy:0,age:0,snake:null,parry:null,parryDone:false,airDashed:false,armorT:0,dashCd:0,lastDir:0,tapDir:0,tapT:-99,dDir:1,ghosts:[],hakiT:0,hakiCd:0,guardCd:0,sensed:false,dT:0,y:0,vx:0,vy:0,face,hp:MAXHP,hpShow:MAXHP,en:25,combo:0,dead:false,hitDone:false,fired:false,beamed:false,drain:null,move:null,mdef:null,stun:0,downT:0,gT:0,djLeft:this.def.djump||0,upPrev:0,slowFall:false,floatT:0,juggle:false,carried:null,gm:100,gmT:0,burstCd:0,cds:{skill:0,heavy:0,grab:0}});
+  Object.assign(this,{x,ox:x,oy:0,age:0,snake:null,parry:null,parryDone:false,airDashed:false,armorT:0,dashCd:0,lastDir:0,tapDir:0,tapT:-99,dDir:1,ghosts:[],autoDodgeT:0,autoDodgeCd:0,guardCd:0,sensed:false,dT:0,y:0,vx:0,vy:0,face,hp:MAXHP,hpShow:MAXHP,en:25,combo:0,dead:false,hitDone:false,fired:false,beamed:false,drain:null,move:null,mdef:null,stun:0,downT:0,gT:0,djLeft:this.def.djump||0,upPrev:0,slowFall:false,floatT:0,juggle:false,carried:null,gm:100,gmT:0,burstCd:0,cds:{skill:0,heavy:0,grab:0}});
   this.setState('idle','idle');
  }
  resolve(key){
@@ -680,15 +680,15 @@ class Fighter{
   this.setState('dash','dash');this.dDir=dir;this.dT=18;this.dashCd=this.def.dashCd||28;if(!back)this.face=dir;this.vx=dir*9;this.combo=0;this.stun=0;
   G.dashFx(this);SND.play('dash');
  }
- tryHaki(att,m,dir){
-  const h=this.def.haki,st=this.state;
-  if(!h||this.hakiCd>0||att.mdef!==m||m.beam||m.drain)return false;
+ tryAutoDodge(att,m,dir){
+  const h=this.def.autoDodge,st=this.state;
+  if(!h||this.autoDodgeCd>0||att.mdef!==m||m.beam||m.drain)return false;
   if(st!=='idle'&&st!=='walk'&&st!=='jump'&&st!=='hit')return false;
   if(Math.random()>=h.chance)return false;
   const wall=dir>0?this.x>WW-70:this.x<70,mv=wall?-dir:dir;
-  this.setState('dodge','dodge');this.dT=h.dur;this.hakiCd=h.cd;this.hakiT=h.dur+36;
+  this.setState('dodge','dodge');this.dT=h.dur;this.autoDodgeCd=h.cd;this.autoDodgeT=h.dur+36;
   this.stun=0;this.combo=0;this.move=null;this.face=wall?mv:-mv;this.vx=mv*3.4;
-  G.hakiFx(this,true);SND.play('haki');
+  G.autoDodgeFx(this,true);SND.play('dodge');
   return true;
  }
  tryUltGuard(att,m,dir){ // KULIT BADAK: PARRY (blok tepat waktu) = selamat, atau 20% beruntung; keduanya tetap kena damage kecil
@@ -725,11 +725,11 @@ class Fighter{
   this.gmT++;if(this.gm<100&&this.gmT>(this.state==='block'?70:38))this.gm=Math.min(100,this.gm+(this.state==='block'?.12:.45));
   // BURST (combo breaker): saat kena combo (>=2 hit), tekan ULT dengan >=30 energi
   if(S==='hit'&&!this.drain&&inp.attack==='ult'&&this.en>=BURSTC&&this.combo>=2&&this.burstCd<=0){inp.consume('ult');G.burst(this)}
-  if(this.def.haki){
-   if(this.hakiCd>0)this.hakiCd--;
-   if(this.hakiT>0)this.hakiT--;
+  if(this.def.autoDodge){
+   if(this.autoDodgeCd>0)this.autoDodgeCd--;
+   if(this.autoDodgeT>0)this.autoDodgeT--;
    const near=G.opps(this).some(o=>o.state==='attack'&&o.move!=='ult'&&Math.abs(o.x-this.x)<110);
-   if(near&&!this.sensed&&this.state!=='down'&&this.state!=='getup'){this.sensed=true;this.hakiT=Math.max(this.hakiT,26);G.hakiFx(this,false);SND.play('sense')}
+   if(near&&!this.sensed&&this.state!=='down'&&this.state!=='getup'){this.sensed=true;this.autoDodgeT=Math.max(this.autoDodgeT,26);G.autoDodgeFx(this,false);SND.play('sense')}
    if(!near)this.sensed=false;
   }
   // super cancel: ULT bisa disambung dari serangan yang sudah kena
@@ -849,8 +849,8 @@ class Fighter{
    ctx.stroke();
    ctx.restore();
   }
-  if(this.hakiT>0){
-   const al=Math.min(1,this.hakiT/24),cy=py-52,pr=42+4*Math.sin(G.pt*.4);
+  if(this.autoDodgeT>0){
+   const al=Math.min(1,this.autoDodgeT/24),cy=py-52,pr=42+4*Math.sin(G.pt*.4);
    const g=ctx.createRadialGradient(px,cy,6,px,cy,pr);
    g.addColorStop(0,'rgba(190,235,255,0)');g.addColorStop(.72,'rgba(150,215,255,'+(.24*al)+')');g.addColorStop(1,'rgba(150,215,255,0)');
    ctx.fillStyle=g;ctx.fillRect(px-pr,cy-pr,pr*2,pr*2);
@@ -907,7 +907,7 @@ class Fighter{
    ctx.restore();
   }
   ctx.save();ctx.translate(px,py-hop);ctx.scale(Math.abs(sx)<.03?(sx<0?-.03:.03):sx,1);
-  if(this.state==='dodge')ctx.rotate(-.2*Math.sin(Math.PI*Math.min(1,this.t/this.def.haki.dur)));
+  if(this.state==='dodge')ctx.rotate(-.2*Math.sin(Math.PI*Math.min(1,this.t/this.def.autoDodge.dur)));
   ctx.scale(sc,sc);
   if(isMaduraUlt){
    ctx.save();
@@ -1581,7 +1581,7 @@ const G={
      this.treeHitFx(s,f.x,50,false);
      continue;
     }
-    if(!sp.pierce&&f.tryHaki(o,o.mdef,s.dir))continue;
+    if(!sp.pierce&&f.tryAutoDodge(o,o.mdef,s.dir))continue;
     this.hurt(o,f,sp.dmg*Math.max(.6,1-.08*f.combo),sp);
     f.knockdown(side,1.2);
     if(f.hp>0){f.vy=sp.lift;f.floatT=sp.float;f.juggle=true;f.vx=side*.7}else f.vy=sp.lift*.8;
@@ -1657,7 +1657,7 @@ const G={
       f.en=Math.min(MAXEN,f.en+20);
       break;
      }
-     // FIX: badak (skill dasar) tidak bisa di-haki dodge lagi. Sebelumnya CEO Sawit punya haki 55% yang bikin badak 'tembus' tanpa damage,
+     // FIX: badak (skill dasar) tidak bisa di-dodge lagi. Sebelumnya CEO Sawit punya dodge 55% yang bikin badak 'tembus' tanpa damage,
      // dan f masuk s.hit sehingga badak tidak pernah mencoba lagi. Badak sudah bisa dihindari lewat lompat/blok.
      s.hit.add(f);
      this.hurt(o,f,s.car?sp.dmg*.6:sp.dmg,sp);
@@ -2063,12 +2063,12 @@ const G={
   }
   for(let i=0;i<WIN_ROUNDS;i++){ctx.fillStyle=i<this.p2.wins?'#ffd54a':'#fff3';ctx.beginPath();ctx.arc(W-12-4-i*9,11+n*st+4,3,0,7);ctx.fill()}
  },
- hakiFx(f,big){
+ autoDodgeFx(f,big){
   const y=f.y+(big?60:84);
   this.fx.push({k:'ring',x:f.x,y,t:0,max:big?26:18,r0:big?6:4,r1:big?58:34});
   if(big){
    this.fx.push({k:'ring',x:f.x,y,t:-4,max:30,r0:4,r1:78});
-   this.fx.push({k:'txt',x:f.x,y:f.y+104,t:0,max:44,s:'HAKI!'});
+   this.fx.push({k:'txt',x:f.x,y:f.y+104,t:0,max:44,s:'DODGE!'});
   }
  },
  spark(x,y,c){this.sparks.push({x,y,c,t:0})},
@@ -2166,7 +2166,7 @@ const G={
  },
  applyHit(att,def,m,dir){
   if(!def.vulnerable())return false;
-  if(!m.antiMeleset&&def.tryHaki(att,m,dir))return true;
+  if(!m.antiMeleset&&def.tryAutoDodge(att,m,dir))return true;
   const sx=def.x-dir*6,sy=def.y+55;
   if(def.state==='block'&&def.y===0&&!m.pierce){
    def.hp=Math.max(1,def.hp-scl(att,def,Math.max(1,Math.round(m.chip||m.dmg*.2))));def.vx=dir*(m.chip?4:1.6);SND.play('block');if(m.chip)this.shake=Math.max(this.shake,8);

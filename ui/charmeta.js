@@ -11,30 +11,30 @@ const CHAR_META = {
     tier: 'S',
     difficulty: 2, // ★★☆
     tagline: 'Raja Monopoli Perkebunan',
-    desc: 'Petarung kelas berat dengan hyper armor, insting Haki dodge, proyektil sawit beruntun, dan ledakan sawit raksasa.',
+    desc: 'Petarung kelas berat dengan hyper armor, insting dodge otomatis, proyektil sawit beruntun, dan ledakan sawit raksasa.',
     skill: { key: 'U', name: 'Sawit 3 Jalur', text: 'Melempar proyektil bibit sawit menyebar di 3 jalur ketinggian.', cost: 20 },
     ult: { key: 'I', name: 'Buah Sawit Raksasa', text: 'Menggelindingkan buah kelapa sawit raksasa yang meledak beruntun (homing).', cost: 50 },
-    tags: ['Heavy', 'Zoning', 'Haki']
+    tags: ['Heavy', 'Zoning', 'Dodge']
   },
   madura: {
     id: 'madura',
     tier: 'S',
     difficulty: 3, // ★★★
     tagline: 'Pendekar Sarung Sakti',
-    desc: 'Pendekar carok lincah bersenjatakan celurit tajam dan sarung sakti penarik lawan serta penangkis proyektil.',
+    desc: 'Pendekar carok lincah bersenjatakan celurit tajam dan sarung sakti penarik lawan, penangkis proyektil, serta dodge otomatis.',
     skill: { key: 'U', name: 'Cambuk Sarung', text: 'Menjerat dan menarik musuh ke hadapan celurit dengan cambukan sarung.', cost: 20 },
     ult: { key: 'I', name: 'ULTI CAROK', text: 'Ular sarung meluncur membelit lawan, dilanjutkan sabetan celurit brutal beruntun.', cost: 50 },
-    tags: ['Rushdown', 'Pull', 'Sharp']
+    tags: ['Rushdown', 'Pull', 'Dodge']
   },
   bro: {
     id: 'bro',
     tier: 'S',
     difficulty: 2, // ★★☆
     tagline: 'Penguasa Gravitasi Gelap',
-    desc: 'Petarung mistis dengan tembakan bilah energi gelap dan manipulasi lubang hitam singularitas.',
+    desc: 'Petarung mistis dengan tembakan bilah energi gelap dan manipulasi lubang hitam singularitas, plus dodge otomatis.',
     skill: { key: 'U', name: 'Dark Slash Wave', text: 'Meluncurkan tebasan energi gelap berputar horizontal.', cost: 20 },
     ult: { key: 'I', name: 'BLACK HOLE', text: 'Membuka lubang hitam raksasa yang menyedot seluruh musuh sebelum supernova.', cost: 50 },
-    tags: ['Zoning', 'Gravity', 'AoE']
+    tags: ['Zoning', 'Gravity', 'Dodge']
   },
   hashim: {
     id: 'hashim',
