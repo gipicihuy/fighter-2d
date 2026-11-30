@@ -998,13 +998,11 @@
         <footer class="cs-bottom-bar">
           <div class="cs-slots">
             <button class="fx-slot-chip is-active" id="ui-slot-p1" type="button">
-              <span class="cs-slot-mark is-p1" aria-hidden="true"></span>
-              <span class="cs-slot-tag">P1</span>
+              <span class="cs-slot-tag is-p1">P1</span>
               <span class="cs-slot-val" id="ui-p1-label">KARAKTER 1</span>
             </button>
             <button class="fx-slot-chip" id="ui-slot-cpu" type="button">
-              <span class="cs-slot-mark is-cpu" aria-hidden="true"></span>
-              <span class="cs-slot-tag">CPU</span>
+              <span class="cs-slot-tag is-cpu">CPU</span>
               <span class="cs-slot-val" id="ui-cpu-label">PATRICK</span>
             </button>
           </div>
@@ -2004,8 +2002,8 @@
         box.className = 'cs-tile-box';
         box.appendChild(thumb);
         box.insertAdjacentHTML('beforeend',
-          `<span class="cs-mark cs-mark-p1" aria-hidden="true"></span>` +
-          `<span class="cs-mark cs-mark-cpu" aria-hidden="true"></span>`
+          `<span class="cs-mark cs-mark-p1" aria-hidden="true">P1</span>` +
+          `<span class="cs-mark cs-mark-cpu" aria-hidden="true">CPU</span>`
         );
 
         const nameSpan = document.createElement('span');

@@ -1834,27 +1834,27 @@
   gap: 8px;
   min-width: 190px;
 }
-#screen-character .cs-slot-mark {
-  width: 10px;
-  height: 10px;
-  flex: none;
-}
-#screen-character .cs-slot-mark.is-p1 {
-  background: var(--m-yellow);
-}
-#screen-character .fx-slot-chip.is-active .cs-slot-mark.is-p1 {
-  background: var(--m-black-0);
-}
-#screen-character .cs-slot-mark.is-cpu {
-  border: 2px solid var(--m-white);
-}
-#screen-character .fx-slot-chip.is-active .cs-slot-mark.is-cpu {
-  border-color: var(--m-black-0);
+/* Penanda P1 / CPU: tag teks berbentuk jajar genjang, satu gaya dipakai di chip slot dan di tile roster */
+#screen-character .cs-slot-tag,
+#screen-character .cs-mark {
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 1px;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 #screen-character .cs-slot-tag {
+  flex: none;
   font-size: 11px;
-  opacity: 0.75;
+  padding: 3px 7px;
 }
+#screen-character .cs-slot-tag.is-p1 { background: var(--m-yellow); color: var(--m-black-0); }
+#screen-character .cs-slot-tag.is-cpu { background: var(--m-white); color: var(--m-black-0); }
+#screen-character .fx-slot-chip.is-active .cs-slot-tag { background: var(--m-black-0); }
+#screen-character .fx-slot-chip.is-active .cs-slot-tag.is-p1 { color: var(--m-yellow); }
+#screen-character .fx-slot-chip.is-active .cs-slot-tag.is-cpu { color: var(--m-white); }
 #screen-character .cs-slot-val {
   white-space: nowrap;
   overflow: hidden;
@@ -1940,19 +1940,31 @@
 #screen-character .cs-mark {
   display: none;
   position: absolute;
-  width: 10px;
-  height: 10px;
-  top: 5px;
+  font-size: clamp(9px, 1.2vh, 11px);
+  padding: 3px 6px 3px 7px;
+  z-index: 2;
+  animation: cs-mark-pop 180ms cubic-bezier(.3, 1.4, .4, 1);
 }
 #screen-character .cs-tile.is-p1 .cs-mark-p1 {
   display: block;
-  left: 5px;
+  top: 0;
+  left: 0;
   background: var(--m-yellow);
+  color: var(--m-black-0);
 }
 #screen-character .cs-tile.is-cpu .cs-mark-cpu {
   display: block;
-  right: 5px;
-  border: 2px solid var(--m-white);
+  bottom: 0;
+  right: 0;
+  background: var(--m-white);
+  color: var(--m-black-0);
+}
+@keyframes cs-mark-pop {
+  from { transform: scale(1.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #screen-character .cs-mark { animation: none; }
 }
 #screen-character .cs-tile-name {
   font-family: var(--font-ui);
