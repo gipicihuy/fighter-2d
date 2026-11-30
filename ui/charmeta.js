@@ -10,7 +10,7 @@ const CHAR_META = {
     id: 'sawit',
     tier: 'S',
     difficulty: 2, // ★★☆
-    tagline: 'Raja Monopoli Perkebunan',
+    tagline: 'The King Of Sawit😎👑',
     desc: 'Petarung kelas berat dengan hyper armor, insting dodge otomatis, proyektil sawit beruntun, dan ledakan sawit raksasa.',
     skill: { key: 'U', name: 'Sawit 3 Jalur', text: 'Melempar proyektil bibit sawit menyebar di 3 jalur ketinggian.', cost: 20 },
     ult: { key: 'I', name: 'Buah Sawit Raksasa', text: 'Menggelindingkan buah kelapa sawit raksasa yang meledak beruntun (homing).', cost: 50 },
