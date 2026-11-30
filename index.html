@@ -137,7 +137,7 @@ const DmgFx={
  clear(){for(let i=0;i<this.pool.length;i++)this.pool[i].active=false},
  activeCount(){let n=0;for(let i=0;i<this.pool.length;i++)if(this.pool[i].active)n++;return n},
  _alloc(){
-  let best=null,bestScore=-1;
+  let best=null,bestScore=-1e9;
   for(let i=0;i<this.pool.length;i++){
    const s=this.pool[i];
    if(!s.active)return s;
@@ -212,7 +212,7 @@ const DmgFx={
    hit:[frameAwal,frameAkhir] = frame aktif (index di animasi)   rx:[jarak depan min,max] dari tengah badan
    fire = frame saat proyektil keluar   kd = knockdown   end = jeda setelah animasi (tick @60fps) */
 // pengali damage: atk = damage keluar penyerang; def = damage masuk ke yang diserang; vs = override def untuk penyerang tertentu (per id)
-const scl=(att,def,v)=>{const d=def.def,r=d.vs&&d.vs[att.id]!=null?d.vs[att.id]:(d.def||1);return Math.max(1,Math.round(v*(att.def.atk||1)*r))};
+const scl=(att,def,v)=>{const d=def.def,r=d.vs&&d.vs[att.id]!=null?d.vs[att.id]:(d.def||1);return Math.max(1,Math.round((v||0)*(att.def.atk||1)*r))};
 const CLASH_DMG=40,CLASH_R=360; // damage MAKSIMUM tepat di titik benturan; turun seiring jarak (damage falloff), radius CLASH_R
 const A_=(frames,fps,loop)=>({frames,fps:fps||1,loop:!!loop});
 const rng=(p,a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(p+String(i).padStart(2,'0'));return o};
@@ -2670,7 +2670,7 @@ const G={
    att.hitOrBlock=true;
    const bs=Math.max(6,Math.round((m.stun||16)*.55)),remRec=att.an?Math.max(1,animTicks(att.an)+(m.end||8)-att.t):12;
    att.lastFrameAdv=bs-remRec;
-   def.lastHitKind='chip';def.hp=Math.max(1,def.hp-scl(att,def,Math.max(1,Math.round(m.chip||m.dmg*.2))));
+   def.lastHitKind='chip';def.hp=Math.max(1,def.hp-scl(att,def,Math.max(1,Math.round(m.chip||(m.dmg||0)*.2))));
    def.vx=dir*(m.chip?4:(COMBAT.feel.pushblock?2.2:1.6));
    if(COMBAT.feel.pushblock&&!m.proj&&!m.beam)att.vx=-dir*(m.kd?1.8:1.2);
    SND.play('block');if(m.chip)this.shake=Math.max(this.shake,Math.round(8*COMBAT.feel.shakeScale));
@@ -2712,7 +2712,7 @@ const G={
    const rec=def.mdef.grab?def.frameIdx()>=1:(def.mdef.hit&&!def.hitDone&&def.frameIdx()>def.mdef.hit[1]);
    tag=rec?'PUNISH!':'COUNTER!';cm=rec?1.4:1.25;
   }
-  const d=scl(att,def,m.dmg*cm*cr*(this.cleaveMul||1)*Math.max(.4,1-.12*def.combo));
+  const d=scl(att,def,(m.dmg||0)*cm*cr*(this.cleaveMul||1)*Math.max(.4,1-.12*def.combo));
   att.hitOrBlock=true;
   if(def.y>0&&!m.drain&&!m.pierce)def.juggleHits++;
   def.lastHitKind=tag==='PUNISH!'?'punish':(tag==='COUNTER!'?'counter':(m.kd||m.big?'heavy':'normal'));
@@ -3530,6 +3530,16 @@ const G={
     }
    }
   }
+  if(COMBAT.debug.show){
+   for(const f of[this.p1,...this.allies,...this.enemies]){
+    const hu=f.hurtbox();
+    if(hu){ctx.strokeStyle='#5ee06a';ctx.lineWidth=1;ctx.strokeRect(hu.x0,GROUND-hu.y1,hu.x1-hu.x0,hu.y1-hu.y0)}
+    if(f.state==='attack'&&f.mdef&&f.mdef.hit){
+     const idx=f.frameIdx(),act=idx>=f.mdef.hit[0]&&idx<=f.mdef.hit[1];
+     if(act){const hb=f.hitbox();ctx.strokeStyle='#ff3b30';ctx.lineWidth=1.5;ctx.strokeRect(hb.x0,GROUND-hb.y1,hb.x1-hb.x0,hb.y1-hb.y0)}
+    }
+   }
+  }
   ctx.restore();ctx.restore();
   this.enemies.forEach((e,i)=>{
    if(e.hp<=0)return;
@@ -3567,6 +3577,21 @@ const G={
   if(this.phase==='intro')this.banner(this.pt<55?'ROUND '+this.round:'FIGHT!',30);
   else if(this.phase==='ko'&&!this.koFx)this.banner(this.msg,30);
   this.koFront();
+  if(COMBAT.debug.show&&this.p1){
+   ctx.save();ctx.font='bold 7px monospace';ctx.textAlign='left';
+   const dbgList=[this.p1,this.p2].filter(Boolean);
+   dbgList.forEach((f,i)=>{
+    const x=i===0?6:W-168,y=52,md=f.move?MoveData.info(f,f.move):null;
+    ctx.fillStyle='rgba(8,10,16,.78)';ctx.fillRect(x,y,162,48);
+    ctx.fillStyle=i===0?'#8ee6ff':'#ffb347';
+    ctx.fillText((i===0?'P1 ':'P2 ')+f.state+' f:'+f.t+(md?' ('+md.startup+'/'+md.active+'/'+md.recovery+')':''),x+4,y+10);
+    ctx.fillStyle='#eee';
+    ctx.fillText('adv:'+(f.lastFrameAdv>=0?'+':'')+f.lastFrameAdv+' cmb:'+f.combo+' scl:'+Math.round(Math.max(.4,1-.12*f.combo)*100)+'%',x+4,y+21);
+    ctx.fillText('gm:'+Math.round(f.gm)+' rec:'+f.recHp.toFixed(1)+' hCd:'+Math.ceil(f.healCd/60)+'s',x+4,y+32);
+    ctx.fillText('pool:'+DmgFx.activeCount()+'/'+DmgFx.pool.length+' jg:'+f.juggleHits,x+4,y+43);
+   });
+   ctx.restore();
+  }
   if(this.fadeIn>0){ctx.fillStyle='rgba(0,0,0,'+(this.fadeIn/30)+')';ctx.fillRect(0,0,W,H)}
  }
 };
@@ -3630,7 +3655,7 @@ function toggleFS(){
 }
 if(!reqFS)$('fsBtn').style.display='none';
 $('fsBtn').onclick=toggleFS;$('sndBtn').onclick=()=>{SND.init();SND.mute(!SND.muted)};
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyF')toggleFS();else if(e.code==='KeyM'){SND.init();SND.mute(!SND.muted)}});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyF')toggleFS();else if(e.code==='KeyM'){SND.init();SND.mute(!SND.muted)}else if(e.code==='F3'){e.preventDefault();COMBAT.debug.show=!COMBAT.debug.show;if(window.UI&&UI.settings){UI.settings.debugOverlay=COMBAT.debug.show;UI.saveSettings()}}});
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>SND.init(),{passive:true}));
 addEventListener('fullscreenchange',resize);addEventListener('webkitfullscreenchange',resize);
 $('go').onclick=startMatch;
