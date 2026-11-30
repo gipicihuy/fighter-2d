@@ -157,6 +157,17 @@ AI bot sadar jangkauan ULT: karakter dengan ULT yang bisa mengejar dari jauh (sa
   2. *Impact Frame (0–50 ms)*: Kontras tinggi 2–3 tick dengan inti putih-panas radial ($r \le 90$) dan kegelapan di sekelilingnya (alpha 0.35) mempertegas siluet kedua petarung, langsung disusul hitstop.
   3. *Slow-Mo Ramp & Ghost Trail*: Skala waktu naik mulus (ease-out) kembali ke 1.0, disertai 2–3 bayangan transparan (afterimage ghost) petarung saat terlempar dan percikan gesekan debu di kaki.
   4. *Pencahayaan Arena & Aberasi Kromatik*: Cahaya radial additive ($r \approx 260$) menerangi arena selama benturan, ditambah 2 cincin kromatik merah-biru ringan dan speed lines radial ke arah luar.
+- **Rework Black Hole (Yang Bro Rasakan) — 5 Fase Berjalan & Menyedot**:
+  1. *Charge*: orb singularitas gelap-emas terbentuk di tangan Bro.
+  2. *Travel*: lubang hitam melaju menuju target (`speed: 9`, maks 55 tick), menyedot lawan dalam radius 110 px secara bertahap (dibatasi $\le 7.5$ px/frame dengan efek *stretch/tilt* gravitasi) sekaligus membelokkan proyektil ULT lawan di sekitarnya.
+  3. *Capture*: menangkap dan mengorbitkan lawan langsung di lokasi korban (tidak lagi men-teleport lawan ke depan Bro).
+  4. *Crush*: tarikan beruntun menekan target ke pusat singularitas.
+  5. *Implosion & Supernova*: kolaps 6 frame lalu meledak supernova di lokasi korban.
+- **ULT Interception (Tabrakan ULT Berjeda — CEO Sawit, Raja Madura, Yang Bro Rasakan)**:
+  - Entitas ULT aktif (`fruit` Sawit `pow:100`, `snake` Madura `pow:85`, `hole` Bro `pow:110`) dapat saling menyergap di tengah arena saat dikeluarkan berjeda:
+  - *Rezim 1 (Serentak / Dekat)*: selisih waktu luncur $\le 10$ tick atau $fr \ge 0.5$ memicu clash sinematik penuh (`resolveClash`).
+  - *Rezim 2 (Interception Tengah Arena)*: $fr < 0.5$ memicu adu kekuatan `pow` (`resolveInterception`, banner `ULTI BENTROK!`); selisih $\le 10\%$ menghancurkan keduanya, sedangkan yang lebih kuat melaju terus. Kedua petarung terkena *falloff* ringan + dorongan tekanan tanpa *knockdown*.
+  - *Rezim 3 (Terlambat / Terlalu Dekat $\le 45$ px)*: tidak mengunci interception; langsung menjadi hit normal.
 
 - **Perintah Uji `tools/clash_preview.js` per Skenario**:
   ```bash
