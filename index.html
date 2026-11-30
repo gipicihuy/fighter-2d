@@ -177,7 +177,7 @@ const CHARDEF={
                 rhino:{delay:54,speed:12,maxRun:900,dmg:14,carryDmg:1.5,every:8,wallDmg:16,maxCarry:120,stop:9,scale:1.25,big:true,pierce:true,antiAir:true,combo:true,text:'JAWA BEAST RAMPAGE COMBO!'}}}
   }},
  madura:{
-  color:'#d32f2f',sawitGuard:true,djump:1,atk:1.32,def:.75,vs:{patrick:.14,default:.10,sawit:.88,bro:.85},spinWin:true,spd:1.28,dash:true,dashCd:22,stunMul:.4,comboKd:6,armorAfter:50,downMul:.75,sc:1,
+  color:'#d32f2f',sawitGuard:true,djump:1,atk:1.32,def:.75,vs:{patrick:.14,default:.10,sawit:.88,bro:.98},spinWin:true,spd:1.28,dash:true,dashCd:22,stunMul:.4,comboKd:6,armorAfter:50,downMul:.75,sc:1,
   ultGuard:{parryWin:16,parryMul:.2,luck:.15,dmgMul:.35,cd:360,armor:60,text:'SARUNG SAKTI!'},
   anims:{idle:'idle',walk:'walk',hit:'hit',knock:'knockdown',getup:'getup',win:'victory',
          block:A_(['blk'],1,true),jump:A_(['jump'],1,true),dash:A_(['u00','u01','u02','u03','u04','u05'],14,true)},
@@ -192,7 +192,7 @@ const CHARDEF={
           drain:{n:8,every:5,dmg:8,wait:28,pull:true,sarung:true,brutal:true},chip:15,armor:true,kd:true,kb:7,end:25,banner:'ULTI CAROK!'}
   }},
   bro:{
-   color:'#8e24aa',floatWin:true,djump:1,atk:1.30,def:.78,vs:{patrick:.15,default:.12,sawit:.74,madura:.72},spd:1.28,dash:true,dashCd:24,stunMul:.45,comboKd:6,armorAfter:48,downMul:.75,sc:1.35,
+   color:'#8e24aa',floatWin:true,djump:1,atk:1.38,def:.78,vs:{patrick:.15,default:.12,sawit:.68,madura:.58},spd:1.28,dash:true,dashCd:24,stunMul:.45,comboKd:6,armorAfter:48,downMul:.75,sc:1.35,
    anims:{idle:'idle',walk:'walk',hit:'hit',knock:'knockdown',getup:'getup',win:'victory',
           block:A_(['r0_15'],1,true),jump:A_(['r2_02'],1,true),dash:A_(['r5_05','r5_06'],12,true)},
    moves:{
@@ -476,7 +476,7 @@ class Bot{
   }
   if(pr&&rnd()<L.block){if(rnd()<.7){I.down=1;this.timer=22}else{I.up=1;I[toward]=1;this.timer=16}return I}
   if(foe.state==='attack'&&d<95&&rnd()<L.block){I.down=1;this.timer=18+rnd()*8;return I}
-  const um=me.def.moves.ult,ur=!um?0:(um.snake?1100:(um.proj&&um.proj.homing?800:230));
+  const um=me.def.moves.ult,ur=!um?0:(um.snake?1100:(um.blackhole?1000:(um.proj&&um.proj.homing?800:230)));
   const crw=G.opps(foe).filter(e=>e.hp>0).length; // MODE PASUKAN: musuh yang mengeroyok tidak boleh spam ULT bergantian (1 ULT per target tiap 8 detik)
   if(has('ult')&&me.en>=ULTC&&d<ur&&(crw<3||G.pt>=(foe.mobUltCd||0))&&rnd()<(d<230?.6:.55)){if(crw>=3)foe.mobUltCd=G.pt+480;I.attack='ult';this.timer=50;return I}
   const skc=me.def.moves.skill?me.def.moves.skill.cost||0:0,sk=has('skill')&&me.en>=20&&!(um&&me.en-skc<ULTC&&rnd()<.85);

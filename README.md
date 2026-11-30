@@ -232,3 +232,4 @@ Tersimpan otomatis di `localStorage` (`fighter2d.settings.v1`):
 - `ui/charmeta.js`: Metadata karakter non-gameplay (tier, deskripsi, jurus, dan formula normalisasi stat).
 - `ui/ui.js`: Screen manager, alur laga, audio bus prosedural, HUD feed, dan modal menu.
 
+Balance Yang Bro Rasakan: bot Bro sekarang memakai ULT Black Hole dari jarak jauh seperti Madura/Sawit, atk dinaikkan (1.38) dan damage yang diterima dari Madura/Sawit dikurangi, sedangkan Madura menerima damage Bro lebih besar. Hasil simulasi bot vs bot (level normal): Bro menang sekitar 45% lawan Sawit dan 46% lawan Madura, jadi tidak lagi mudah dikalahkan tapi tetap bisa dimenangkan.
