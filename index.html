@@ -97,6 +97,115 @@ const W=400,WW=2400,ZMAX=.9,H=225,GROUND=207,FLOOR=190,MAXHP=100,MAXEN=100,ULTC=
 const ATK=['grab','ult','skill','heavy','kick','punch'];const BURSTC=30; // Burst (combo breaker): 30 energi
 const LEVELS={easy:{react:[20,34],block:.12,aggr:.45,dodge:.25},normal:{react:[10,20],block:.35,aggr:.65,dodge:.5},hard:{react:[4,10],block:.6,aggr:.85,dodge:.8}};
 const SHORT={default:'KARAKTER 1',patrick:'PATRICK',sawit:'CEO SAWIT',hashim:"HASHIM MA'JUJ",madura:'RAJA MADURA',bro:'YANG BRO RASAKAN'};
+let _cosSeed=987654321,_fuid=0;
+const cosRnd=()=>{_cosSeed=(_cosSeed*1664525+1013904223)|0;return((_cosSeed>>>0)/4294967296)};
+const COMBAT={
+ dmgNumbers:{mode:'full',maxActive:48,aggregateWindow:8,life:54},
+ hitstop:{light:3,medium:5,heavy:8,counterBonus:2},
+ feel:{squash:true,flash:true,pushblock:true,knockFriction:.86,shakeScale:1},
+ input:{buffer:6},
+ cancel:{enabled:true},
+ juggle:{maxHits:4,gravityScale:.08},
+ wakeup:{invuln:8,techWindow:10},
+ throwTech:{window:8},
+ heal:{
+  mode:'full',
+  recoverable:{ratio:.35,delay:120,rate:.133,loseOnHit:.5},
+  channel:{cost:30,ticks:72,total:18,cd:720,maxPerRound:2},
+  drops:{enabled:true,chance:.12,lowHpBoost:.2,amount:10,life:480,max:3},
+  team:{eff:.6,radius:180}
+ },
+ debug:{show:false}
+};
+const DMG_STYLES={
+ normal:{c:'#ffffff',sz:10,bold:true,italic:false},
+ heavy:{c:'#ffd54a',sz:13,bold:true,italic:false},
+ counter:{c:'#ff9a2e',sz:16,bold:true,italic:false},
+ punish:{c:'#ff4e2a',sz:16,bold:true,italic:false},
+ throw:{c:'#c78bff',sz:13,bold:true,italic:false},
+ chip:{c:'#a8dcff',sz:9,bold:false,italic:true,paren:true},
+ guard:{c:'#9ea7b8',sz:9,bold:false,italic:false},
+ ult:{c:'#ffdf59',sz:19,bold:true,italic:false,pop:true},
+ clash:{c:'#ffb3b3',sz:15,bold:true,italic:false},
+ heal:{c:'#5ee06a',sz:13,bold:true,italic:false,prefix:'+'},
+ dodge:{c:'#b8c2d0',sz:12,bold:true,italic:false,isText:true}
+};
+const DMG_PRIO={normal:1,chip:1,guard:1,heavy:2,throw:3,clash:3,counter:4,punish:4,ult:5};
+const DmgFx={
+ pool:Array.from({length:48},()=>({active:false,x:0,y:0,vx:0,vy:0,val:0,text:'',kind:'normal',t:0,max:54,fid:0,isAlly:false,shake:0})),
+ clear(){for(let i=0;i<this.pool.length;i++)this.pool[i].active=false},
+ activeCount(){let n=0;for(let i=0;i<this.pool.length;i++)if(this.pool[i].active)n++;return n},
+ _alloc(){
+  let best=null,bestScore=-1;
+  for(let i=0;i<this.pool.length;i++){
+   const s=this.pool[i];
+   if(!s.active)return s;
+   const sc=s.t*10-Math.min(99,s.val);
+   if(sc>bestScore){bestScore=sc;best=s}
+  }
+  return best;
+ },
+ spawn(f,amt,kind){
+  if(COMBAT.dmgNumbers.mode==='off'||amt<=0)return;
+  const k=kind||'normal',troop=(G.allies.length+G.enemies.length)>1;
+  if(troop&&k!=='heal'&&k!=='dodge'){
+   for(let i=0;i<this.pool.length;i++){
+    const s=this.pool[i];
+    if(s.active&&s.fid===f.uid&&s.kind!=='heal'&&s.kind!=='dodge'&&s.t<=COMBAT.dmgNumbers.aggregateWindow){
+     s.val+=amt;
+     if((DMG_PRIO[k]||1)>(DMG_PRIO[s.kind]||1))s.kind=k;
+     s.text=s.kind==='chip'?'('+s.val+')':String(s.val);
+     s.t=0;s.shake=s.val>=25?4:0;
+     return;
+    }
+   }
+  }
+  const s=this._alloc();
+  s.active=true;s.x=f.x+(cosRnd()-.5)*18;s.y=f.y+58+(cosRnd()-.5)*14;
+  s.vx=(cosRnd()-.5)*.55;s.vy=k==='heal'?.52:1.05;
+  s.val=amt;s.kind=k;s.t=0;s.max=k==='heal'?60:COMBAT.dmgNumbers.life;
+  s.fid=f.uid;s.isAlly=(f.side===1&&f!==G.p1);
+  s.shake=(k!=='heal'&&amt>=25)?4:0;
+  s.text=k==='chip'?'('+amt+')':(k==='heal'?'+'+amt:String(amt));
+ },
+ spawnText(x,y,text,kind,isAlly){
+  if(COMBAT.dmgNumbers.mode==='off')return;
+  const s=this._alloc();
+  s.active=true;s.x=x+(cosRnd()-.5)*10;s.y=y;s.vx=0;s.vy=.85;
+  s.val=0;s.text=text;s.kind=kind||'dodge';s.t=0;s.max=40;s.fid=0;s.isAlly=!!isAlly;s.shake=0;
+ },
+ tick(){
+  for(let i=0;i<this.pool.length;i++){
+   const s=this.pool[i];if(!s.active)continue;
+   s.t++;s.x+=s.vx;s.y+=s.vy;s.vy*=s.kind==='heal'?.985:.965;
+   if(s.t>=s.max)s.active=false;
+  }
+ },
+ draw(ctx,camR,VWr,Zr){
+  if(COMBAT.dmgNumbers.mode==='off')return;
+  const simple=COMBAT.dmgNumbers.mode==='simple',zComp=1/Math.max(.45,Math.min(1.05,Zr));
+  ctx.textAlign='center';ctx.lineJoin='round';
+  for(let i=0;i<this.pool.length;i++){
+   const s=this.pool[i];if(!s.active)continue;
+   if(s.x<camR-40||s.x>camR+VWr+40)continue;
+   const pg=s.t/s.max;let al=pg>.65?Math.max(0,(1-pg)/.35):1;
+   if(s.isAlly)al*=.72;
+   const st=(simple&&s.kind!=='heal'&&s.kind!=='dodge')?DMG_STYLES.normal:(DMG_STYLES[s.kind]||DMG_STYLES.normal);
+   const pop=s.t<6?(1+.4*(1-s.t/6)):1;
+   const sc=pop*zComp*(s.isAlly?.85:1);
+   const sx=s.shake>0&&s.t<4?Math.sin(s.t*3.1)*1.8:0,sy=s.shake>0&&s.t<4?Math.cos(s.t*2.7)*1.2:0;
+   ctx.save();
+   ctx.globalAlpha=al;
+   ctx.translate(s.x+sx,GROUND-s.y+sy);
+   ctx.scale(sc,sc);
+   ctx.font=(st.italic?'italic ':'')+(st.bold?'bold ':'')+st.sz+'px monospace';
+   ctx.lineWidth=3;ctx.strokeStyle='#090b10';
+   ctx.strokeText(s.text,0,0);
+   ctx.fillStyle=st.c;ctx.fillText(s.text,0,0);
+   ctx.restore();
+  }
+ }
+};
 
 /* ============ definisi karakter (mapping ke atlas) ============
    hit:[frameAwal,frameAkhir] = frame aktif (index di animasi)   rx:[jarak depan min,max] dari tengah badan
@@ -527,9 +636,9 @@ class Bot{
 const mvx=i=>i.mx!==undefined?i.mx:i.right-i.left;
 const animTicks=an=>Math.ceil(an.frames.length*60/an.fps);
 class Fighter{
- constructor(id,def,atlas,img,label,ctrl){this.id=id;this.def=def;this.A=atlas;this.img=img;this.label=label;this.ctrl=ctrl;this.wins=0;this.reset(0,1)}
+ constructor(id,def,atlas,img,label,ctrl){this.uid=++_fuid;this.id=id;this.def=def;this.A=atlas;this.img=img;this.label=label;this.ctrl=ctrl;this.wins=0;this.reset(0,1)}
  reset(x,face){
-  Object.assign(this,{x,ox:x,oy:0,age:0,snake:null,parry:null,parryDone:false,airDashed:false,armorT:0,dashCd:0,lastDir:0,tapDir:0,tapT:-99,dDir:1,ghosts:[],autoDodgeT:0,autoDodgeCd:0,guardCd:0,sensed:false,dT:0,y:0,vx:0,vy:0,face,hp:MAXHP,hpShow:MAXHP,en:25,combo:0,dead:false,hitDone:false,fired:false,beamed:false,drain:null,bhPull:null,move:null,mdef:null,stun:0,downT:0,gT:0,djLeft:this.def.djump||0,upPrev:0,slowFall:false,floatT:0,juggle:false,carried:null,gm:100,gmT:0,burstCd:0,cds:{skill:0,heavy:0,grab:0}});
+  Object.assign(this,{x,ox:x,oy:0,age:0,snake:null,parry:null,parryDone:false,airDashed:false,armorT:0,dashCd:0,lastDir:0,tapDir:0,tapT:-99,dDir:1,ghosts:[],autoDodgeT:0,autoDodgeCd:0,guardCd:0,sensed:false,dT:0,y:0,vx:0,vy:0,face,hp:MAXHP,hpShow:MAXHP,lastHp:MAXHP,lastHitKind:'normal',comboDmg:0,comboShowT:0,lastComboHits:0,en:25,combo:0,dead:false,hitDone:false,fired:false,beamed:false,drain:null,bhPull:null,move:null,mdef:null,stun:0,downT:0,gT:0,djLeft:this.def.djump||0,upPrev:0,slowFall:false,floatT:0,juggle:false,carried:null,gm:100,gmT:0,burstCd:0,cds:{skill:0,heavy:0,grab:0}});
   this.setState('idle','idle');
  }
  resolve(key){
@@ -713,7 +822,7 @@ class Fighter{
   const wall=dir>0?this.x>WW-70:this.x<70,mv=wall?-dir:dir;
   this.setState('dodge','dodge');this.dT=h.dur;this.autoDodgeCd=h.cd;this.autoDodgeT=h.dur+36;
   this.stun=0;this.combo=0;this.move=null;this.face=wall?mv:-mv;this.vx=mv*3.4;
-  G.autoDodgeFx(this,true);SND.play('dodge');
+  G.autoDodgeFx(this,true);DmgFx.spawnText(this.x,this.y+72,'MISS','dodge',this.side===1&&this!==G.p1);SND.play('dodge');
   return true;
  }
  tryUltGuard(att,m,dir){ // KULIT BADAK: PARRY (blok tepat waktu) = selamat, atau 20% beruntung; keduanya tetap kena damage kecil
@@ -724,7 +833,7 @@ class Fighter{
    if(st!=='idle'&&st!=='walk'&&st!=='jump'&&st!=='hit'&&st!=='block'&&st!=='dash'&&st!=='dodge')return false;
    if(Math.random()>=g.luck)return false;
   }
-  this.guardCd=g.cd;this.armorT=g.armor;this.hp=Math.max(1,this.hp-scl(att,this,Math.max(1,Math.round(m.dmg*(parry?g.parryMul:g.dmgMul)))));
+  this.guardCd=g.cd;this.armorT=g.armor;this.lastHitKind='chip';this.hp=Math.max(1,this.hp-scl(att,this,Math.max(1,Math.round(m.dmg*(parry?g.parryMul:g.dmgMul)))));
   this.setState('hit','hit');this.vx=dir*(parry?2:3);this.stun=parry?4:8;this.move=null;this.combo=0;
   const y=this.y+60;
   G.fx.push({k:'ring',x:this.x,y,t:0,max:24,r0:8,r1:parry?110:90,c:parry?'#ffffff':'#d6ff6a',c2:'#ffd54a'});
@@ -1477,7 +1586,7 @@ const G={
   this.enemies.forEach((e,i)=>{e.reset(WW/2+90+i*46,-1);e.ctrl.timer=0});
   this.camZ=this.camOZ=this.zoomTarget();this.camX=this.camOX=this.camTarget();
   this.fadeIn=this.koFx?30:0;this.koFx=null;this.lastKO=null;
-  this.projs=[];this.summons=[];this.holes=[];this.focus=null;this.sparks=[];this.fx=[];this.limp=[];this.stop=0;this.shake=0;this.freeze=0;this.flash=0;this.glare=0;this.cshake=null;this.camPunch=0;this.camPunchTarget=0;this.camPunchT=0;this.clashPt=null;this.impactFrame=0;this.impactPt=null;this.timer=ROUND_TIME*60;this.phase='intro';this.pt=0;this.winner=null;
+  this.projs=[];this.summons=[];this.holes=[];this.focus=null;this.sparks=[];this.fx=[];this.limp=[];DmgFx.clear();this.stop=0;this.shake=0;this.freeze=0;this.flash=0;this.glare=0;this.cshake=null;this.camPunch=0;this.camPunchTarget=0;this.camPunchT=0;this.clashPt=null;this.impactFrame=0;this.impactPt=null;this.timer=ROUND_TIME*60;this.phase='intro';this.pt=0;this.winner=null;
  },
  sfx(n){SND.play(n)},
  startFreeze(o){this.freeze=this.freezeMax;this.freezeOwner=o;SND.play('charge')},
@@ -1656,7 +1765,7 @@ const G={
 /* ---------- HASHIM: summon pohon sawit & badak jawa ---------- */
  canUlt(f,sp){return f.hp>0&&!f.carried&&f.state!=='win'&&(sp.pierce?!(f.state==='dash'&&f.dT>9):f.vulnerable())},
  hurt(att,o,v,spec){
-  const d=scl(att,o,v),fl=spec&&spec.noKill?Math.min(o.hp,5):0;o.hp=Math.max(fl,o.hp-d);att.en=Math.min(MAXEN,att.en+d*(spec?.5:1.5));o.en=Math.min(MAXEN,o.en+d*1.1);
+  const d=scl(att,o,v),fl=spec&&spec.noKill?Math.min(o.hp,5):0;o.lastHitKind=(spec&&spec.big)?'ult':'heavy';o.hp=Math.max(fl,o.hp-d);att.en=Math.min(MAXEN,att.en+d*(spec?.5:1.5));o.en=Math.min(MAXEN,o.en+d*1.1);
   // UI-HOOK H4: Read-only match stats
   if(window.UI&&UI.stats){
    if(att===this.p1){UI.stats.damageDealt+=d;UI.stats.hits++}
@@ -1882,7 +1991,7 @@ const G={
   const dir=att.face;
   const tg=this.opps(att).filter(o=>o.hp>0&&o.y===0&&!o.carried&&(o.state==='idle'||o.state==='walk'||o.state==='block')&&(o.x-att.x)*dir>=-6&&(o.x-att.x)*dir<=44).sort((a,b)=>Math.abs(a.x-att.x)-Math.abs(b.x-att.x))[0];
   if(!tg)return; // meleset: jeda panjang, bisa di-PUNISH
-  const d=scl(att,tg,13);tg.hp=Math.max(0,tg.hp-d);att.en=Math.min(MAXEN,att.en+d*1.5);tg.en=Math.min(MAXEN,tg.en+d);
+  const d=scl(att,tg,13);tg.lastHitKind='throw';tg.hp=Math.max(0,tg.hp-d);att.en=Math.min(MAXEN,att.en+d*1.5);tg.en=Math.min(MAXEN,tg.en+d);
   tg.face=-dir;tg.knockdown(dir,4.8);tg.vy=Math.max(tg.vy,5);
   this.banner2(tg.x,130,'THROW!',13,'#ffd54a');
   this.fx.push({k:'ring',x:tg.x,y:tg.y+40,t:0,max:16,r0:4,r1:50,c:'#fff3b0',c2:'#ffb347',fl:1,lw:3,lw2:5});
@@ -2111,7 +2220,7 @@ const G={
   for(const f of[a,b]){
    const dir=f.x>=pt.x?1:-1;
    const d=Math.hypot(f.x-pt.x,(f.y+50)-pt.y),fr=Math.max(.2,1-d/CLASH_R);
-   f.clashFr=fr;f.hp=Math.max(1,f.hp-Math.max(4,Math.round(CLASH_DMG*fr*.5)));
+   f.clashFr=fr;f.lastHitKind='clash';f.hp=Math.max(1,f.hp-Math.max(4,Math.round(CLASH_DMG*fr*.5)));
    f.gotHit(dir,3.2+4*fr,14);
   }
   this.banner2(pt.x,Math.min(180,pt.y+45),'ULTI BENTROK!',14,'#ffd54a');
@@ -2124,7 +2233,7 @@ const G={
    for(const h of this.holes)if(h.owner===f)h.dead=true;
    if(um&&um.proj)for(const p of this.projs)if(p.owner===f&&p.pd===um.proj)p.life=0;
    const d=Math.hypot(f.x-pt.x,(f.y+50)-pt.y),fr=Math.max(.2,1-d/CLASH_R); // 1 = tepat di pusat, 0.2 = jauh
-   f.clashFr=fr;f.hp=Math.max(1,f.hp-Math.max(4,Math.round(CLASH_DMG*fr))); // tidak sampai KO ganda
+   f.clashFr=fr;f.lastHitKind='clash';f.hp=Math.max(1,f.hp-Math.max(4,Math.round(CLASH_DMG*fr))); // tidak sampai KO ganda
    f.knockdown(dir,5+6*fr);f.vy=Math.max(f.vy,3.6+3.6*fr);f.floatT=0;
    for(let gi=1;gi<=3;gi++){
     f.ghosts.push({x:f.x-dir*gi*14,y:f.y,face:f.face,fid:f.frameId(),t:0,a:.45});
@@ -2364,7 +2473,7 @@ const G={
   if(!m.antiMeleset&&def.tryAutoDodge(att,m,dir))return true;
   const sx=def.x-dir*6,sy=def.y+55;
   if(def.state==='block'&&def.y===0&&!m.pierce){
-   def.hp=Math.max(1,def.hp-scl(att,def,Math.max(1,Math.round(m.chip||m.dmg*.2))));def.vx=dir*(m.chip?4:1.6);SND.play('block');if(m.chip)this.shake=Math.max(this.shake,8);
+   def.lastHitKind='chip';def.hp=Math.max(1,def.hp-scl(att,def,Math.max(1,Math.round(m.chip||m.dmg*.2))));def.vx=dir*(m.chip?4:1.6);SND.play('block');if(m.chip)this.shake=Math.max(this.shake,8);
    def.en=Math.min(MAXEN,def.en+3);att.en=Math.min(MAXEN,att.en+4);
    this.spark(sx,sy,'#8ecbff');this.stop=Math.max(this.stop,3);
    def.gm-=Math.max(7,Math.round((m.dmg||8)*2.2));def.gmT=0;
@@ -2380,6 +2489,7 @@ const G={
   if(m.drain&&!m.antiMeleset&&def.tryUltGuard(att,m,dir))return true;
   if(m.drain){ // ULT kena: musuh terkunci, kena beam beruntun lalu knockdown
    // ULI CAROK (tarik sarung) / BLACK HOLE: pukulan pertama tidak boleh membunuh/melempar target sebelum ditarik; yang menghabisi adalah drain/supernova
+   def.lastHitKind='ult';
    def.hp=Math.max((m.drain.pull&&(m.drain.sarung||m.drain.blackhole))?1:0,def.hp-scl(att,def,m.dmg));
    if(def.hp<=0)def.knockdown(dir,m.kb);
    else{def.gotHit(dir,.4,9999);def.drain={wait:m.drain.wait||0,left:m.drain.n,t:0,every:m.drain.every,dmg:m.drain.dmg,dir,att,aura:!!m.spread,pull:!!m.drain.pull,sarung:!!m.drain.sarung,blackhole:!!m.drain.blackhole,brutal:!!m.drain.brutal}}
@@ -2403,13 +2513,14 @@ const G={
    tag=rec?'PUNISH!':'COUNTER!';cm=rec?1.4:1.25;
   }
   const d=scl(att,def,m.dmg*cm*cr*(this.cleaveMul||1)*Math.max(.4,1-.12*def.combo));
+  def.lastHitKind=tag==='PUNISH!'?'punish':(tag==='COUNTER!'?'counter':(m.kd||m.big?'heavy':'normal'));
   def.hp=Math.max(0,def.hp-d);if(!(def.armorT>0))def.combo++;
   att.en=Math.min(MAXEN,att.en+d*2.2);def.en=Math.min(MAXEN,def.en+d*1.3);
   if(m.kd||def.hp<=0||def.combo>=(def.def.comboKd||4)||def.y>0)def.knockdown(dir,m.kb||3);
   else if(def.armorT>0)def.vx+=dir*.6;
   else def.gotHit(dir,(m.kb||1.2)*(tag?1.3:1),Math.max(6,Math.round((m.stun||16)*(def.def.stunMul||1)*(tag?1.45:1))));
   if(tag){this.banner2(def.x,132,tag,tag==='PUNISH!'?13:12,tag==='PUNISH!'?'#ff9a3a':'#ffd54a');this.stop+=0;this.shake=Math.max(this.shake,6);this.fx.push({k:'rays',x:sx,y:sy,t:0,max:12,n:10,r0:6,r1:44,c:'#fff3b0'})}
-  else if(def.combo>=3&&!(def.armorT>0))this.banner2(def.x+att.face*26,150,def.combo+' HIT'+'S',10,'#ffffff');
+  else if(def.combo>=3&&!(def.armorT>0)&&COMBAT.dmgNumbers.mode!=='full')this.banner2(def.x+att.face*26,150,def.combo+' HIT'+'S',10,'#ffffff');
   this.stop=Math.max(this.stop,(tag?3:0)+(def.hp<=0?14:(m.stop||4)));this.shake=Math.max(this.shake,m.shake||(m.kd?5:2));
   this.spark(sx,sy,m.kd?'#ffd54a':'#ffffff');SND.play(m.kd?'heavy':'hit');
   return true;
@@ -2534,7 +2645,7 @@ const G={
    if(d.aura&&d.t%2===0)this.fx.push({k:'glow',x:f.x+(Math.random()-.5)*26,y:f.y+10+Math.random()*30,vy:1.5,t:0,max:20,r0:6,r1:18,c:Math.random()<.5?'#ffd54a':'#ff9a1a'});
    if(d.blackhole&&(!d.att||d.att.hp<=0)){f.drain=null;f.bhPull=null;continue}
    if(d.t>d.wait&&d.left>0&&(d.t-d.wait)%d.every===0){
-    f.hp=Math.max(0,f.hp-scl(d.att,f,d.dmg));d.left--;
+    f.lastHitKind='ult';f.hp=Math.max(0,f.hp-scl(d.att,f,d.dmg));d.left--;
     this.spark(f.x+(Math.random()-.5)*28,f.y+20+Math.random()*50,d.att.def.color);
     this.spark(f.x+(Math.random()-.5)*30,f.y+25+Math.random()*45,'#ffd54a');
     if(d.sarung){
@@ -2546,7 +2657,7 @@ const G={
      for(const o of this.opps(d.att)){
       if(o!==f&&o.hp>0&&(Math.abs(o.x-f.x)<=85||(o.x>=xMin&&o.x<=xMax))){
        const cleaveDmg=scl(d.att,o,Math.round(d.dmg*.85));
-       o.hp=Math.max(0,o.hp-cleaveDmg);
+       o.lastHitKind='ult';o.hp=Math.max(0,o.hp-cleaveDmg);
        o.gotHit(d.dir,0.5,18);
        this.fx.push({k:'slash',x:o.x,y:o.y+48,ang:(d.left%2?1:-1)*.55,t:0,max:8});
        this.spark(o.x+(Math.random()-.5)*28,o.y+20+Math.random()*45,'#d32f2f');
@@ -2571,7 +2682,7 @@ const G={
      f.drain=null;f.bhPull=null;f.knockdown(d.dir,8.5);f.vy=6.5;
      for(const o of this.opps(d.att)){
       if(o!==f&&o.hp>0&&Math.hypot(bx-o.x,by-o.y)<180){
-       o.hp=Math.max(0,o.hp-scl(d.att,o,d.dmg*2));
+       o.lastHitKind='ult';o.hp=Math.max(0,o.hp-scl(d.att,o,d.dmg*2));
        o.knockdown(d.dir,7);o.vy=5;
       }
      }
@@ -2668,6 +2779,21 @@ const G={
    this.limp=this.limp.filter(l=>l.t<l.max);
   }
   this.fx=this.fx.filter(e=>e.t<e.max);
+  for(const f of all){
+   const dh=f.hp-f.lastHp;
+   if(dh<=-.5){
+    const dmg=Math.round(-dh),kind=f.lastHitKind||'normal';
+    DmgFx.spawn(f,dmg,kind);
+    if(f.combo>=1){f.comboDmg+=dmg;f.lastComboHits=f.combo;f.comboShowT=60}
+    else if(kind==='throw'||kind==='ult'){f.comboDmg=dmg;f.lastComboHits=1;f.comboShowT=45}
+   }else if(dh>=.5){
+    DmgFx.spawn(f,Math.round(dh),'heal');
+   }
+   f.lastHp=f.hp;f.lastHitKind='normal';
+   if(f.combo===0&&f.comboShowT>0)f.comboShowT--;
+   if(f.combo===0&&f.comboShowT===0)f.comboDmg=0;
+  }
+  DmgFx.tick();
   for(const f of all){f.hpShow+=(f.hp-f.hpShow)*.08;if(live&&f.hp>0)f.en=Math.min(MAXEN,f.en+.07)}
   if(this.phase==='fight'){
    const tm=this.team(),alive=this.enemies.find(e=>e.hp>0),tAlive=tm.find(f=>f.hp>0),sum=l=>l.reduce((t,e)=>t+Math.max(0,e.hp),0)/l.length,ehp=sum(this.enemies),thp=sum(tm);
@@ -3169,6 +3295,21 @@ const G={
   }
   for(const s of this.sparks){const r=3+s.t*1.6,y=GROUND-s.y;ctx.strokeStyle=s.c;ctx.lineWidth=2;ctx.globalAlpha=1-s.t/10;
    ctx.beginPath();for(let i=0;i<8;i++){const an=i*Math.PI/4;ctx.moveTo(s.x+Math.cos(an)*r*.5,y+Math.sin(an)*r*.5);ctx.lineTo(s.x+Math.cos(an)*r,y+Math.sin(an)*r)}ctx.stroke();ctx.globalAlpha=1}
+  DmgFx.draw(ctx,camR,VWr,Zr);
+  if(COMBAT.dmgNumbers.mode==='full'){
+   const zComp=1/Math.max(.55,Math.min(1.05,Zr));
+   ctx.textAlign='center';ctx.lineJoin='round';
+   for(const f of[this.p1,...this.allies,...this.enemies]){
+    if(f.comboShowT>0&&f.lastComboHits>=2&&f.comboDmg>0&&f.x>=camR-60&&f.x<=camR+VWr+60){
+     const al=f.comboShowT<20?f.comboShowT/20:1;
+     ctx.save();ctx.globalAlpha=al;ctx.translate(f.x,GROUND-f.y-114);ctx.scale(zComp,zComp);
+     ctx.font='bold 10px monospace';ctx.lineWidth=3;ctx.strokeStyle='#090b10';
+     const txt=f.lastComboHits+' HITS  '+Math.round(f.comboDmg)+' DMG';
+     ctx.strokeText(txt,0,0);ctx.fillStyle='#ffd54a';ctx.fillText(txt,0,0);
+     ctx.restore();
+    }
+   }
+  }
   ctx.restore();ctx.restore();
   this.enemies.forEach((e,i)=>{
    if(e.hp<=0)return;
@@ -3291,6 +3432,6 @@ resize();requestAnimationFrame(loop);boot();
 window.FIGHTER=G; // untuk debug
 // UI-BRIDGE: const/let di script klasik TIDAK jadi properti window, padahal ui/ui.js mengaksesnya lewat window (global.G, global.SND, ...).
 // Tanpa ini: grid karakter kosong, G.begin tak pernah dipanggil, suara/pause/setelan grafis tak tersambung. Hanya mengekspos referensi, tidak mengubah logika.
-Object.assign(window,{G,SND,SHORT,CHARDEF,LEVELS,MAXHP,MAXEN,ULTC,buf,codes,touch});
+Object.assign(window,{G,SND,SHORT,CHARDEF,LEVELS,MAXHP,MAXEN,ULTC,buf,codes,touch,COMBAT,DmgFx});
 Object.defineProperty(window,'SCAP',{get(){return SCAP},set(v){SCAP=v},configurable:true});
 </script>
