@@ -72,10 +72,12 @@ Langsung main tanpa menu: `http://localhost:3000/?auto=1&l=hard` (level: easy / 
 | Tendang | K (atau X) | ikon sepatu |
 | Pukulan berat (knockdown) | L (atau C) | ikon ledakan ungu |
 | Dash (khusus CEO SAWIT) | Shift / Q, atau ketuk 2x arah | ikon panah ganda biru (muncul kalau pakai CEO SAWIT) |
-| Skill / proyektil (20 energi) | U (atau V) | ikon api (ring = isi energi) |
-| ULT (50 energi) | I (atau B) | ikon petir merah (menyala kalau siap) |
+| **Skill / proyektil (20 energi)** | U (atau V) | ikon api (ring = isi energi) |
+| **ULT (50 energi)** | I (atau B) | ikon petir merah (menyala kalau siap) |
+| **Tangkap (Throw)** | G / J+K | - |
+| **Heal (tahan, 30 energi)** | H | ikon `+` hijau |
 
-Tombol lain: **F** fullscreen (atau tombol ⛶), **M** mute (atau tombol 🔊). Suara di-generate lewat WebAudio, tanpa file.
+Tombol lain: **F** fullscreen (atau tombol ⛶), **M** mute (atau tombol 🔊), **F3** overlay debug (hitbox/hurtbox, frame data, guard meter, recoverable HP). Suara di-generate lewat WebAudio, tanpa file.
 
 **ULT** (50 energi, garis putih di bar energi): layar freeze + gelap, kebal selama startup, beam jangkauan jauh tapi **rendah dan aktif sebentar**, jadi bisa dihindari dengan **lompat** (waktunya pas sebelum beam keluar) atau diblok. Ada garis peringatan di lantai selama startup. Arah ult dikunci saat dipencet (tidak ikut berputar mengikuti musuh); selama startup karakter hanya maju kalau musuh masih ada di depannya. Kalau musuh lompat melewati dan pindah ke belakang, ult meleset. Kalau kena, musuh terkunci kena 6x beam lalu knockdown (total ~38 damage). Kalau diblok cuma chip ~10 damage. Bisa di-cancel dari pukulan yang sudah kena.
 
@@ -244,3 +246,40 @@ Tersimpan otomatis di `localStorage` (`fighter2d.settings.v1`):
 - `ui/ui.js`: Screen manager, alur laga, audio bus prosedural, HUD feed, dan modal menu.
 
 Balance Yang Bro Rasakan: bot Bro sekarang memakai ULT Black Hole dari jarak jauh seperti Madura/Sawit, atk dinaikkan (1.38) dan damage yang diterima dari Madura/Sawit dikurangi, sedangkan Madura menerima damage Bro lebih besar. Hasil simulasi bot vs bot (level normal): Bro menang sekitar 45% lawan Sawit dan 46% lawan Madura, jadi tidak lagi mudah dikalahkan tapi tetap bisa dimenangkan.
+
+## Combat Overhaul (Damage Number, Realisme Pertarungan, Sistem Heal)
+
+Semua parameter tuning berada di objek konfigurasi `COMBAT` di `index.html`, dan fitur dapat diatur lewat menu **Pengaturan** (`ui/ui.js`):
+
+### 1. Damage Number (`DmgFx`)
+- **Deteksi berbasis delta**: membandingkan `f.hp` dengan `f.lastHp` tiap tick sehingga setiap sumber damage aktual (pukulan, tendangan, heavy, throw, chip blok, ULT, clash, interception, summon, dot) tercatat akurat tanpa angka palsu saat HP terkena *clamp*.
+- **Gaya visual per jenis**: Normal (putih), Heavy/Knockdown (kuning), Counter (oranye), Punish (merah-oranye), Throw (ungu muda), Chip blok `(N)` (biru pucat miring), ULT (emas besar), Clash (putih-merah), Heal `+N` (hijau), Dodge (`MISS` abu muda).
+- **Total combo**: menampilkan `N HITS  XX DMG` di atas target selama combo berlangsung hingga ±1 detik setelah selesai.
+- **Performa**: menggunakan *object pool* tetap (maks 48 slot, nol alokasi per frame), *camera culling*, kompensasi zoom, dan agregasi angka dalam jendela 8 tick pada mode pasukan (1 vs banyak).
+- Opsi menu: **Angka Damage** (`Mati / Sederhana / Lengkap`).
+
+### 2. Realisme & Game Feel Pertarungan
+- **Hitstop & Shake proporsional**: durasi hitstop mengikuti bobot serangan (ringan 3, sedang 5, berat 8, counter +2 tick) dengan `Math.max` agar tidak menimpa hitstop clash/ULT; goncangan layar berskala sesuai bobot serangan dan slider **Goncangan Layar**.
+- **Reaksi kena pukul**: flash putih singkat (2 tick), *squash & stretch* (6 tick), rotasi hurt prosedural, knockback dengan gesekan halus (`knockFriction: 0.86`), *pushblock* (penyerang & bertahan terdorong saat blok), micro-zoom pada counter/heavy, serta debu mendarat.
+- **Hit spark & audio berlapis**: bentuk spark berbeda untuk punch, kick, heavy, tebasan tajam (Madura), dan blok; variasi pitch ±5% pada WebAudio tanpa menambah file aset.
+- **Mekanik pertarungan**:
+  - **Frame Data (`MoveData`)**: startup/active/recovery/stun per jurus dan perhitungan *frame advantage* (`lastFrameAdv`).
+  - **Input Buffer**: 6 tick untuk serangan, lompat, dan dash.
+  - **Cancel System**: chain `punch → kick/heavy`, `kick → heavy`, special cancel ke `skill` (U), dan dash cancel (karakter ber-dash) setelah serangan mengenai/diblok.
+  - **Juggle Limit & Gravity Scaling**: batas 4 hit di udara dengan gravitasi meningkat per hit.
+  - **Wakeup & Tech Roll**: invulnerability singkat saat bangun (`8 tick`) dan **Tech Roll** (`TECH ROLL!`) bila menekan arah/bawah sesaat sebelum menyentuh tanah.
+  - **Throw Tech**: menekan `G` / `J+K` dalam jendela 8 tick saat ditangkap akan menolak lemparan (`TECH!`).
+
+### 3. Sistem Heal (`HealSys`)
+- **Recoverable Health**: 35% damage non-ULT/clash/throw menjadi segmen *white life* (kuning pucat di belakang bar HP). Jika tidak terkena hit selama 2 detik, pulih bertahap (~8 HP/detik). Kena hit lagi menghanguskan 50% sisa segmen.
+- **Skill Heal Aktif (`H`)**: tahan `H` (atau tombol `+` hijau di HP) dengan biaya 30 energi selama 1,2 detik untuk memulihkan +18 HP (1,15× untuk Karakter 1 & Patrick). Maks 2 kali/ronde, cooldown 12 detik, terputus bila kena hit (tanpa hyper armor).
+- **Item Pemulih (Mode Pasukan)**: musuh yang K.O. berpeluang menjatuhkan kelapa muda (+10 HP, maks 3 aktif, durasi 8 detik).
+- **Heal Tim**: saat `tim ≥ 2`, skill Heal juga memulihkan ally terdekat (efisiensi 60%, radius 180 px).
+- Opsi menu: **Sistem Heal** (`Mati / Recoverable / Penuh`) dan **Item Pemulih** (`Mati / Hidup`).
+
+### 4. Overlay Debug (`F3`) & Pengujian
+- Tekan **F3** (atau aktifkan di Pengaturan) untuk menampilkan hurtbox (hijau), hitbox aktif (merah), state, frame saat ini, frame data, frame advantage, combo scaling, guard meter, recoverable HP, cooldown heal, dan jumlah slot pool `DmgFx`.
+- Tes headless:
+  - `node tools/ui_tests/combat_tests.js` (6 unit/regresi tes: anti angka palsu, batas MAXHP, tidak revive HP 0, interupsi channel, pool tidak bocor, batas comboKd).
+  - `node tools/ui_tests/sim_bench.js` (simulasi bot-vs-bot hard/normal + benchmark 10 vs 10).
+  - `node tools/ui_tests/determinism.js` & `node tools/ui_tests/fps_bench.js`.

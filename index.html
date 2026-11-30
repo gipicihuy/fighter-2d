@@ -1099,7 +1099,7 @@ class Fighter{
    if(this.state==='hit'||this.state==='down')this.slowFall=false;
    const sf=this.slowFall&&this.y>0,jgMul=(this.juggleHits>0&&(this.state==='hit'||this.state==='down'))?(1+Math.min(4,this.juggleHits)*COMBAT.juggle.gravityScale):1;
    this.y+=this.vy;this.vy-=sf?GRAV*.2:GRAV*jgMul*(this.floatT>0?(this.floatT--,.3):1);if(sf&&this.vy<-1.2)this.vy=-1.2;
-   if(this.y<=0){this.y=0;this.vy=0;this.juggle=false;this.juggleHits=0;this.floatT=0;this.airDashed=false;this.slowFall=false;this.djLeft=this.def.djump||0;this.vx*=.5;if(this.state==='jump')this.setState('idle','idle')}
+   if(this.y<=0){if(this.vy<-2)G.fx.push({k:'puff',x:this.x,y:1,t:0,max:12,r0:3,r1:10,dx:0,rise:3});this.y=0;this.vy=0;this.juggle=false;this.juggleHits=0;this.floatT=0;this.airDashed=false;this.slowFall=false;this.djLeft=this.def.djump||0;this.vx*=.5;if(this.state==='jump')this.setState('idle','idle')}
   }
   if(!(this.snake&&(this.snake.st==='fly'||this.snake.st==='pull')))this.t++;
  }
@@ -1207,6 +1207,7 @@ class Fighter{
   }
   ctx.scale(Math.abs(sx)<.03?(sx<0?-.03:.03):sx,1);
   if(this.state==='dodge')ctx.rotate(-.2*Math.sin(Math.PI*Math.min(1,this.t/this.def.autoDodge.dur)));
+  else if(this.state==='hit')ctx.rotate(-.07*Math.min(1,this.stun/14));
   ctx.scale(sc,sc);
   if(isMaduraUlt){
    ctx.save();
@@ -2723,8 +2724,8 @@ const G={
   if(m.kd||def.hp<=0||def.combo>=(def.def.comboKd||4)||def.y>0)def.knockdown(dir,m.kb||3);
   else if(def.armorT>0)def.vx+=dir*.6;
   else def.gotHit(dir,(m.kb||1.2)*(tag?1.3:1),hStun);
-  if(tag){this.banner2(def.x,132,tag,tag==='PUNISH!'?13:12,tag==='PUNISH!'?'#ff9a3a':'#ffd54a');this.shake=Math.max(this.shake,Math.round(6*COMBAT.feel.shakeScale));this.fx.push({k:'rays',x:sx,y:sy,t:0,max:12,n:10,r0:6,r1:44,c:'#fff3b0'})}
-  else if(def.combo>=3&&!(def.armorT>0)&&COMBAT.dmgNumbers.mode!=='full')this.banner2(def.x+att.face*26,150,def.combo+' HIT'+'S',10,'#ffffff');
+  if(tag){this.banner2(def.x,132,tag,tag==='PUNISH!'?13:12,tag==='PUNISH!'?'#ff9a3a':'#ffd54a');this.camPunch=Math.max(this.camPunch,.04);this.shake=Math.max(this.shake,Math.round(6*COMBAT.feel.shakeScale));this.fx.push({k:'rays',x:sx,y:sy,t:0,max:12,n:10,r0:6,r1:44,c:'#fff3b0'})}
+  else{if(m.kd)this.camPunch=Math.max(this.camPunch,.025);if(def.combo>=3&&!(def.armorT>0)&&COMBAT.dmgNumbers.mode!=='full')this.banner2(def.x+att.face*26,150,def.combo+' HIT'+'S',10,'#ffffff')}
   const baseStop=m.stop||(m.kd?COMBAT.hitstop.heavy:(m.dmg>=8?COMBAT.hitstop.medium:COMBAT.hitstop.light));
   this.stop=Math.max(this.stop,(tag?COMBAT.hitstop.counterBonus:0)+(def.hp<=0?14:baseStop));
   const baseShake=m.shake!=null?m.shake:(m.kd?6:(m.dmg>=8?2:1));
