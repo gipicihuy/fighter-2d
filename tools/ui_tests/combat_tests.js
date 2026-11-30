@@ -49,40 +49,40 @@ async function createEngine() {
   console.log('✓ (a) Damage number tidak muncul saat HP tidak berubah');
 
   // (b) Heal tidak melewati MAXHP
-  G.newRound(); G.phase = 'fight';
+  G.newRound(); G.phase = 'fight'; G.pt = 200;
   p1.hp = 95; p1.lastHp = 95; p1.en = 80; p1.recHp = 20; p1.recDelay = 0;
   for (let i = 0; i < 60; i++) HealSys.stepRecoverable(p1);
   assert.ok(p1.hp <= MAXHP, 'Recoverable heal tidak boleh melewati MAXHP');
-  p1.hp = 95; p1.healCd = 0; p1.healUses = 0;
+  p1.hp = 85; p1.healCd = 0; p1.medkitCharges = 3;
   HealSys.startChannel(p1);
-  for (let i = 0; i < 80; i++) HealSys.stepChannel(p1, { heal: 1 }, p2);
-  assert.ok(p1.hp <= MAXHP, 'Channel heal tidak boleh melewati MAXHP');
+  for (let i = 0; i < COMBAT.heal.medkit.castTicks + 5; i++) HealSys.stepChannel(p1, {}, p2);
+  for (let i = 0; i < COMBAT.heal.medkit.regenTicks + 5; i++) HealSys.stepRegen(p1);
+  assert.ok(p1.hp <= MAXHP, 'Medkit heal tidak boleh melewati MAXHP');
   console.log('✓ (b) Heal tidak melewati MAXHP');
 
   // (c) Recoverable HP tidak menghidupkan yang sudah 0
-  G.newRound(); G.phase = 'fight';
+  G.newRound(); G.phase = 'fight'; G.pt = 200;
   p2.hp = 0; p2.recHp = 25; p2.recDelay = 0;
   HealSys.stepRecoverable(p2);
   assert.strictEqual(p2.hp, 0, 'HP 0 tidak boleh hidup lagi oleh recoverable HP');
   assert.strictEqual(p2.recHp, 0, 'recHp harus 0 saat HP 0');
   console.log('✓ (c) Recoverable HP tidak menghidupkan yang sudah 0');
 
-  // (d) Channel terputus saat kena hit, heal parsial tetap
-  G.newRound(); G.phase = 'fight';
-  p1.hp = 50; p1.lastHp = 50; p1.en = 60; p1.healCd = 0; p1.healUses = 0;
+  // (d) Cast terputus saat kena hit (refund jika < 40%, hangus jika >= 40%)
+  G.newRound(); G.phase = 'fight'; G.pt = 200;
+  p1.hp = 50; p1.lastHp = 50; p1.healCd = 0; p1.medkitCharges = 3;
   HealSys.startChannel(p1);
-  for (let i = 0; i < 36; i++) HealSys.stepChannel(p1, { heal: 1 }, p2);
-  const partialHp = p1.hp;
-  assert.ok(partialHp > 50, 'Heal parsial harus sudah masuk');
+  assert.strictEqual(p1.medkitCharges, 2);
+  for (let i = 0; i < 10; i++) HealSys.stepChannel(p1, {}, p2); // < 40%
   G.applyHit(p2, p1, p2.def.moves.punch, -1);
-  assert.notStrictEqual(p1.state, 'heal', 'Channel harus terputus saat kena hit');
-  assert.ok(p1.hp < partialHp, 'HP berkurang karena hit');
-  console.log('✓ (d) Channel terputus saat kena hit');
+  assert.notStrictEqual(p1.state, 'heal', 'Cast harus terputus saat kena hit');
+  assert.strictEqual(p1.medkitCharges, 3, 'Charge harus di-refund jika terputus < 40%');
+  console.log('✓ (d) Cast terputus saat kena hit & refund < 40%');
 
   // (e) Object pool tidak membocorkan slot
   DmgFx.clear();
-  for (let i = 0; i < 60; i++) DmgFx.spawn(p1, 10, 'normal');
-  assert.strictEqual(DmgFx.activeCount(), 48, 'Pool maks 48 slot aktif');
+  for (let i = 0; i < 80; i++) DmgFx.spawn(p1, 10, 'normal');
+  assert.strictEqual(DmgFx.activeCount(), 64, 'Pool maks 64 slot aktif');
   for (let i = 0; i < COMBAT.dmgNumbers.life + 10; i++) DmgFx.tick();
   assert.strictEqual(DmgFx.activeCount(), 0, 'Pool harus kembali 0 setelah semua fade');
   console.log('✓ (e) Object pool tidak membocorkan slot');

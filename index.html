@@ -101,7 +101,7 @@ const SHORT={default:'KARAKTER 1',patrick:'PATRICK',sawit:'CEO SAWIT',hashim:"HA
 let _cosSeed=987654321,_fuid=0;
 const cosRnd=()=>{_cosSeed=(_cosSeed*1664525+1013904223)|0;return((_cosSeed>>>0)/4294967296)};
 const COMBAT={
- dmgNumbers:{mode:'full',maxActive:48,aggregateWindow:8,life:54},
+ dmgNumbers:{mode:'full',maxActive:64,aggregateWindow:0,life:54},
  hitstop:{light:3,medium:5,heavy:8,counterBonus:2},
  feel:{squash:true,flash:true,pushblock:true,knockFriction:.86,shakeScale:1},
  input:{buffer:6},
@@ -111,29 +111,31 @@ const COMBAT={
  throwTech:{window:8},
  heal:{
   mode:'full',
-  recoverable:{ratio:.35,delay:120,rate:.133,loseOnHit:.5},
-  channel:{cost:30,ticks:72,total:18,cd:720,maxPerRound:2},
-  drops:{enabled:true,chance:.12,lowHpBoost:.2,amount:10,life:480,max:3},
-  team:{eff:.6,radius:180}
+  recoverable:{ratio:.40,delay:90,rate:.18,loseOnHit:.35},
+  medkit:{charges:3,castTicks:78,instant:30,regen:12,regenTicks:180,cd:360,maxHpToUse:.9,refundBefore:.4,moveWhileCast:false,graceTicks:90},
+  channel:{cost:0,ticks:78,total:30,cd:360,maxPerRound:3},
+  drops:{enabled:true,chance:.18,lowHpBoost:.22,amount:15,koHeal:6,life:600,max:3},
+  team:{eff:.7,radius:200}
  },
+ hpBar:{mode:'auto',segEvery:25,lodMax:4,hitShow:120,minScale:.8,number:true},
  debug:{show:false}
 };
 const DMG_STYLES={
- normal:{c:'#ffffff',sz:10,bold:true,italic:false},
- heavy:{c:'#ffd54a',sz:13,bold:true,italic:false},
- counter:{c:'#ff9a2e',sz:16,bold:true,italic:false},
- punish:{c:'#ff4e2a',sz:16,bold:true,italic:false},
- throw:{c:'#c78bff',sz:13,bold:true,italic:false},
- chip:{c:'#a8dcff',sz:9,bold:false,italic:true,paren:true},
- guard:{c:'#9ea7b8',sz:9,bold:false,italic:false},
- ult:{c:'#ffdf59',sz:19,bold:true,italic:false,pop:true},
- clash:{c:'#ffb3b3',sz:15,bold:true,italic:false},
- heal:{c:'#5ee06a',sz:13,bold:true,italic:false,prefix:'+'},
- dodge:{c:'#b8c2d0',sz:12,bold:true,italic:false,isText:true}
+ normal:{c:'#ffffff',sz:22,bold:true,italic:false},
+ heavy:{c:'#ffd54a',sz:27,bold:true,italic:false},
+ counter:{c:'#ff9a2e',sz:32,bold:true,italic:false},
+ punish:{c:'#ff4e2a',sz:32,bold:true,italic:false},
+ throw:{c:'#c78bff',sz:26,bold:true,italic:false},
+ chip:{c:'#a8dcff',sz:18,bold:false,italic:true,paren:true},
+ guard:{c:'#9ea7b8',sz:18,bold:false,italic:false},
+ ult:{c:'#ffdf59',sz:40,bold:true,italic:false,pop:true},
+ clash:{c:'#ffb3b3',sz:28,bold:true,italic:false},
+ heal:{c:'#5ee06a',sz:24,bold:true,italic:false,prefix:'+'},
+ dodge:{c:'#b8c2d0',sz:24,bold:true,italic:false,isText:true}
 };
 const DMG_PRIO={normal:1,chip:1,guard:1,heavy:2,throw:3,clash:3,counter:4,punish:4,ult:5};
 const DmgFx={
- pool:Array.from({length:48},()=>({active:false,x:0,y:0,vx:0,vy:0,val:0,text:'',kind:'normal',t:0,max:54,fid:0,isAlly:false,shake:0})),
+ pool:Array.from({length:64},()=>({active:false,x:0,y:0,vx:0,vy:0,val:0,text:'',kind:'normal',t:0,max:54,fid:0,isAlly:false,shake:0})),
  clear(){for(let i=0;i<this.pool.length;i++)this.pool[i].active=false},
  activeCount(){let n=0;for(let i=0;i<this.pool.length;i++)if(this.pool[i].active)n++;return n},
  _alloc(){
@@ -149,7 +151,7 @@ const DmgFx={
  spawn(f,amt,kind){
   if(COMBAT.dmgNumbers.mode==='off'||amt<=0)return;
   const k=kind||'normal',troop=(G.allies.length+G.enemies.length)>1;
-  if(troop&&k!=='heal'&&k!=='dodge'){
+  if(troop&&COMBAT.dmgNumbers.aggregateWindow>0&&k!=='heal'&&k!=='dodge'){
    for(let i=0;i<this.pool.length;i++){
     const s=this.pool[i];
     if(s.active&&s.fid===f.uid&&s.kind!=='heal'&&s.kind!=='dodge'&&s.t<=COMBAT.dmgNumbers.aggregateWindow){
@@ -162,7 +164,7 @@ const DmgFx={
    }
   }
   const s=this._alloc();
-  s.active=true;s.x=f.x+(cosRnd()-.5)*18;s.y=f.y+58+(cosRnd()-.5)*14;
+  s.active=true;s.x=f.x+(cosRnd()-.5)*18;s.y=f.y+82+(cosRnd()-.5)*14;
   s.vx=(cosRnd()-.5)*.55;s.vy=k==='heal'?.52:1.05;
   s.val=amt;s.kind=k;s.t=0;s.max=k==='heal'?60:COMBAT.dmgNumbers.life;
   s.fid=f.uid;s.isAlly=(f.side===1&&f!==G.p1);
@@ -200,7 +202,7 @@ const DmgFx={
    ctx.translate(s.x+sx,GROUND-s.y+sy);
    ctx.scale(sc,sc);
    ctx.font=(st.italic?'italic ':'')+(st.bold?'bold ':'')+st.sz+'px monospace';
-   ctx.lineWidth=3;ctx.strokeStyle='#090b10';
+   ctx.lineWidth=Math.max(4,st.sz*.22);ctx.strokeStyle='#090b10';
    ctx.strokeText(s.text,0,0);
    ctx.fillStyle=st.c;ctx.fillText(s.text,0,0);
    ctx.restore();
@@ -394,6 +396,9 @@ const SND={ctx:null,m:null,muted:false,nb:null,koBuf:null,koSrc:null,
    case'shatter':this.noise(.18,.5,5200,900,'bandpass');this.tone(220,70,.14,'square',.12);this.tone(1900,900,.1,'triangle',.08,.02);this.tone(2600,1200,.08,'sine',.05,.05);break;
    case'dash':this.noise(.2,.4,3200,700,'bandpass');this.tone(260,820,.14,'sawtooth',.07);break;
    case'sense':this.tone(1500,2100,.12,'sine',.06);break;
+   case'medkit_start':this.tone(420,680,.14,'sine',.18);this.tone(630,940,.14,'triangle',.12,.04);break;
+   case'medkit_done':this.tone(523,784,.12,'sine',.24);this.tone(784,1047,.18,'triangle',.22,.08);this.tone(1047,1318,.22,'sine',.16,.16);break;
+   case'medkit_fail':this.tone(360,180,.16,'sawtooth',.2);break;
    case'carok':this.noise(.35,.85,4800,180,'bandpass');this.tone(360,60,.28,'sawtooth',.65);this.say('Carok!');break;
    case'slash':this.noise(.14,.8,5200,280,'bandpass');this.tone(480,85,.16,'sawtooth',.5);break;
    case'whip':this.noise(.22,.7,3800,500,'bandpass');this.tone(640,130,.15,'sawtooth',.4);break;
@@ -466,8 +471,8 @@ function padState(){
   const hh=!(p&&G.phase!=='menu'&&COMBAT.heal.mode==='full');
   if(padHeal._h!==hh){padHeal._h=hh;padHeal.style.display=hh?'none':''}
   if(!hh&&p){
-   const rdy=p.healCd<=0&&p.healUses<COMBAT.heal.channel.maxPerRound&&en>=COMBAT.heal.channel.cost&&p.hp<MAXHP;
-   const pr=p.healCd>0?Math.round((1-p.healCd/COMBAT.heal.channel.cd)*100):Math.min(100,Math.round(en/COMBAT.heal.channel.cost*100));
+   const rdy=p.healCd<=0&&p.medkitCharges>0&&p.hp<MAXHP*COMBAT.heal.medkit.maxHpToUse;
+   const pr=p.healCd>0?Math.round((1-p.healCd/COMBAT.heal.medkit.cd)*100):100;
    if(padHeal._p!==pr){padHeal._p=pr;padHeal.style.setProperty('--p',pr)}
    if(padHeal._r!==rdy){padHeal._r=rdy;padHeal.classList.toggle('ready',rdy);padHeal.classList.toggle('dim',!rdy)}
   }
@@ -658,7 +663,7 @@ class Bot{
 const HealSys={
  onDamage(f,dmg,kind){
   if(COMBAT.heal.mode==='off'||dmg<=0)return;
-  if(f.hp<=0){f.recHp=0;return}
+  if(f.hp<=0){f.recHp=0;f.medkitRegenT=0;return}
   const cfg=COMBAT.heal.recoverable;
   if(f.recHp>0)f.recHp*=(1-cfg.loseOnHit);
   if(kind!=='ult'&&kind!=='clash'&&kind!=='throw'){
@@ -667,50 +672,86 @@ const HealSys={
   f.recDelay=cfg.delay;
  },
  canChannel(f){
+  const mk=COMBAT.heal.medkit;
   if(COMBAT.heal.mode!=='full'||f.hp<=0||f.y>0)return false;
-  if(f.healCd>0||f.healUses>=COMBAT.heal.channel.maxPerRound)return false;
-  if(f.en<COMBAT.heal.channel.cost)return false;
-  if(f.hp<MAXHP)return true;
-  if(f.side===1&&G.team().some(a=>a!==f&&a.hp>0&&a.hp<MAXHP&&Math.abs(a.x-f.x)<=COMBAT.heal.team.radius))return true;
+  if(f.healCd>0||f.medkitCharges<=0)return false;
+  if(G.phase!=='fight')return false;
+  if(!G.noTimer&&G.pt<mk.graceTicks)return false;
+  if(f.hp<MAXHP*mk.maxHpToUse)return true;
+  if(f.side===1&&G.team().some(a=>a!==f&&a.hp>0&&a.hp<MAXHP*mk.maxHpToUse&&Math.abs(a.x-f.x)<=COMBAT.heal.team.radius))return true;
   return false;
  },
  startChannel(f){
-  const cfg=COMBAT.heal.channel;
-  f.en-=cfg.cost;f.healCd=cfg.cd;f.healUses++;f.healT=0;f.healVis=0;f.vx=0;
-  f.setState('heal','idle');SND.play('sense');
+  const mk=COMBAT.heal.medkit;
+  f.medkitCharges=Math.max(0,f.medkitCharges-1);
+  f.healCd=mk.cd;f.healUses++;f.healT=0;f.healVis=0;f.vx=0;
+  f.setState('heal','idle');
+  G.banner2(f.x,f.y+115,'MEDKIT!',11,'#5ee06a');
+  SND.play('medkit_start');
+ },
+ onInterrupt(f){
+  if(f.state!=='heal')return;
+  const mk=COMBAT.heal.medkit;
+  if(f.healT<mk.castTicks*mk.refundBefore){
+   f.medkitCharges=Math.min(mk.charges,f.medkitCharges+1);
+   f.healCd=Math.min(f.healCd,60);
+   G.banner2(f.x,f.y+118,'TERPUTUS! (REFUND)',10,'#ffd54a');
+  }else{
+   G.banner2(f.x,f.y+118,'TERPUTUS!',11,'#ff5c3c');
+  }
+  SND.play('medkit_fail');
  },
  stepChannel(f,inp,foe){
-  const cfg=COMBAT.heal.channel;
-  if(!inp.heal||f.hp<=0){
-   if(f.healVis>=1){DmgFx.spawn(f,Math.round(f.healVis),'heal');f.healVis=0;f.lastHp=f.hp}
-   f.setState('idle','idle');return;
-  }
-  f.vx=0;f.armorT=0;f.healT++;
-  const antiStall=(!G.noTimer&&G.timer<15*60&&foe&&foe.hp<35)?.5:1;
-  const step=(cfg.total*(f.def.healMul||1)*antiStall)/cfg.ticks;
-  if(f.hp>0&&f.hp<MAXHP){
-   const add=Math.min(MAXHP-f.hp,step);
-   f.hp+=add;f.healVis+=add;
-   if(f.healVis>=4.5){DmgFx.spawn(f,Math.round(f.healVis),'heal');f.healVis=0;f.lastHp=f.hp}
-  }
-  if(G.team().length>=2&&f.side===1){
-   let best=null,minHp=MAXHP;
-   for(const a of G.team()){
-    if(a!==f&&a.hp>0&&a.hp<minHp&&Math.abs(a.x-f.x)<=COMBAT.heal.team.radius){minHp=a.hp;best=a}
+  const mk=COMBAT.heal.medkit;
+  if(f.hp<=0){f.setState('idle','idle');return}
+  if(inp.up||inp.attack||inp.dash){this.onInterrupt(f);f.setState('idle','idle');return}
+  f.vx=mk.moveWhileCast?mvx(inp)*(SPD*.3):0;
+  f.armorT=0;f.healT++;
+  if(f.healT%12===0)G.fx.push({k:'glow',x:f.x+(cosRnd()-.5)*22,y:f.y+12+cosRnd()*30,vy:1.4,t:0,max:18,r0:4,r1:14,c:'#5ee06a'});
+  if(f.healT>=mk.castTicks){
+   const antiStall=(!G.noTimer&&G.timer<15*60&&foe&&foe.hp<20)?.5:1;
+   const mul=(f.def.healMul||1)*antiStall;
+   if(f.hp>0&&f.hp<MAXHP){
+    const inst=Math.round(mk.instant*mul);
+    const add=Math.min(MAXHP-f.hp,inst);
+    f.hp+=add;f.lastHp=f.hp;
+    if(add>0)DmgFx.spawn(f,Math.round(add),'heal');
+    f.medkitRegenT=mk.regenTicks;
+    f.medkitRegenRate=(mk.regen*mul)/mk.regenTicks;
+    f.medkitRegenVis=0;
    }
-   if(best){
-    const tAdd=Math.min(MAXHP-best.hp,step*COMBAT.heal.team.eff);
-    best.hp+=tAdd;best.healVis+=tAdd;
-    if(best.healVis>=4){DmgFx.spawn(best,Math.round(best.healVis),'heal');best.healVis=0;best.lastHp=best.hp}
+   if(G.team().length>=2&&f.side===1){
+    let best=null,minHp=MAXHP;
+    for(const a of G.team()){
+     if(a!==f&&a.hp>0&&a.hp<minHp&&Math.abs(a.x-f.x)<=COMBAT.heal.team.radius){minHp=a.hp;best=a}
+    }
+    if(best){
+     const tAdd=Math.min(MAXHP-best.hp,Math.round(mk.instant*mul*COMBAT.heal.team.eff));
+     best.hp+=tAdd;best.lastHp=best.hp;
+     if(tAdd>0)DmgFx.spawn(best,Math.round(tAdd),'heal');
+    }
    }
-  }
-  if(f.healT%10===0)G.fx.push({k:'glow',x:f.x+(cosRnd()-.5)*22,y:f.y+12+cosRnd()*30,vy:1.4,t:0,max:18,r0:4,r1:14,c:'#5ee06a'});
-  if(f.healT>=cfg.ticks){
-   if(f.healVis>=1){DmgFx.spawn(f,Math.round(f.healVis),'heal');f.healVis=0;f.lastHp=f.hp}
+   G.fx.push({k:'ring',x:f.x,y:f.y+40,t:0,max:20,r0:6,r1:46,c:'#5ee06a',c2:'#ffffff',fl:.6,lw:2.5,lw2:4});
+   SND.play('medkit_done');
    f.setState('idle','idle');
   }
  },
+ stepRegen(f){
+  if(COMBAT.heal.mode!=='full'||f.hp<=0||G.phase!=='fight'){if(f.hp<=0)f.medkitRegenT=0;return}
+  if(f.medkitRegenT>0){
+   f.medkitRegenT--;
+   if(f.hp<MAXHP){
+    const add=Math.min(MAXHP-f.hp,f.medkitRegenRate);
+    f.hp+=add;f.medkitRegenVis+=add;
+    if(f.medkitRegenVis>=3||f.medkitRegenT===0){
+     if(f.medkitRegenVis>=1)DmgFx.spawn(f,Math.round(f.medkitRegenVis),'heal');
+     f.medkitRegenVis=0;f.lastHp=f.hp;
+    }
+   }
+  }
+ },
  stepRecoverable(f){
+  this.stepRegen(f);
   if(COMBAT.heal.mode==='off'||f.hp<=0||G.phase!=='fight'){if(f.hp<=0)f.recHp=0;return}
   if(f.recDelay>0){f.recDelay--;return}
   if(f.recHp>0&&f.hp<MAXHP){
@@ -778,7 +819,7 @@ const animTicks=an=>Math.ceil(an.frames.length*60/an.fps);
 class Fighter{
  constructor(id,def,atlas,img,label,ctrl){this.uid=++_fuid;this.id=id;this.def=def;this.A=atlas;this.img=img;this.label=label;this.ctrl=ctrl;this.wins=0;this.reset(0,1)}
  reset(x,face){
-  Object.assign(this,{x,ox:x,oy:0,age:0,snake:null,parry:null,parryDone:false,airDashed:false,armorT:0,dashCd:0,lastDir:0,tapDir:0,tapT:-99,dDir:1,ghosts:[],autoDodgeT:0,autoDodgeCd:0,guardCd:0,sensed:false,dT:0,y:0,vx:0,vy:0,face,hp:MAXHP,hpShow:MAXHP,lastHp:MAXHP,lastHitKind:'normal',comboDmg:0,comboShowT:0,lastComboHits:0,flashT:0,squashT:0,recHp:0,recDelay:0,recVis:0,healCd:0,healUses:0,healT:0,healVis:0,dropChecked:false,wakeupInvuln:0,juggleHits:0,grabRecentT:0,lastFrameAdv:0,hitOrBlock:false,en:25,combo:0,dead:false,hitDone:false,fired:false,beamed:false,drain:null,bhPull:null,move:null,mdef:null,stun:0,downT:0,gT:0,djLeft:this.def.djump||0,upPrev:0,slowFall:false,floatT:0,juggle:false,carried:null,gm:100,gmT:0,burstCd:0,cds:{skill:0,heavy:0,grab:0}});
+  Object.assign(this,{x,ox:x,oy:0,age:0,snake:null,parry:null,parryDone:false,airDashed:false,armorT:0,dashCd:0,lastDir:0,tapDir:0,tapT:-99,dDir:1,ghosts:[],autoDodgeT:0,autoDodgeCd:0,guardCd:0,sensed:false,dT:0,y:0,vx:0,vy:0,face,hp:MAXHP,hpShow:MAXHP,hpNumShow:MAXHP,hpFlashT:0,lastHitAt:-999,lastHp:MAXHP,lastHitKind:'normal',comboDmg:0,comboShowT:0,lastComboHits:0,flashT:0,squashT:0,recHp:0,recDelay:0,recVis:0,healCd:0,healUses:0,healT:0,healVis:0,medkitCharges:COMBAT.heal.medkit.charges,medkitRegenT:0,medkitRegenRate:0,medkitRegenVis:0,fullWarnCd:0,dropChecked:false,koHealDone:false,wakeupInvuln:0,juggleHits:0,grabRecentT:0,lastFrameAdv:0,hitOrBlock:false,en:25,combo:0,dead:false,hitDone:false,fired:false,beamed:false,drain:null,bhPull:null,move:null,mdef:null,stun:0,downT:0,gT:0,djLeft:this.def.djump||0,upPrev:0,slowFall:false,floatT:0,juggle:false,carried:null,gm:100,gmT:0,burstCd:0,cds:{skill:0,heavy:0,grab:0}});
   this.setState('idle','idle');
  }
  resolve(key){
@@ -984,14 +1025,15 @@ class Fighter{
   return true;
  }
  knockdown(dir,kb){
+  if(this.state==='heal')HealSys.onInterrupt(this);
   this.setState('down','knock');this.vx=dir*kb;this.vy=Math.max(this.vy,2.2+(kb>4?1.5:0));
   this.downT=Math.round(Math.max(animTicks(this.an)+30,60)*(this.def.downMul||1));this.dead=this.hp<=0;if(this.dead)G.lastKO=this;this.combo=0;this.move=null;SND.play('down');
  }
- gotHit(dir,kb,stun){this.setState('hit','hit');this.vx=dir*kb;this.stun=stun;this.move=null}
+ gotHit(dir,kb,stun){if(this.state==='heal')HealSys.onInterrupt(this);this.setState('hit','hit');this.vx=dir*kb;this.stun=stun;this.move=null}
  update(inp,foe,G){
   const S=this.state,air=this.y>0;
   if(this.juggle&&this.state!=='down')this.juggle=false;
-  this.ox=this.x;this.oy=this.y;this.age++;if(this.armorT>0)this.armorT--;if(this.flashT>0)this.flashT--;if(this.squashT>0)this.squashT--;if(this.healCd>0)this.healCd--;if(this.wakeupInvuln>0)this.wakeupInvuln--;if(this.grabRecentT>0)this.grabRecentT--;for(const k in this.cds)if(this.cds[k]>0)this.cds[k]--;
+  this.ox=this.x;this.oy=this.y;this.age++;if(this.armorT>0)this.armorT--;if(this.flashT>0)this.flashT--;if(this.squashT>0)this.squashT--;if(this.healCd>0)this.healCd--;if(this.fullWarnCd>0)this.fullWarnCd--;if(this.hpFlashT>0)this.hpFlashT--;if(this.wakeupInvuln>0)this.wakeupInvuln--;if(this.grabRecentT>0)this.grabRecentT--;for(const k in this.cds)if(this.cds[k]>0)this.cds[k]--;
   if(inp.attack==='grab')this.grabRecentT=COMBAT.throwTech.window;
   HealSys.stepRecoverable(this);
   const spd=this.def.spd||1,jx=JUMPX*(1+(spd-1)*.6);
@@ -1024,7 +1066,10 @@ class Fighter{
    else if(Math.abs(dm)>.15)this.face=dm>0?1:-1; // player: hadap ikut arah stick/tombol, termasuk di udara
    const dsh=this.def.dash&&this.dashCheck(dm,inp);
    if(dsh){}
-   else if(inp.heal&&!air&&HealSys.canChannel(this)){HealSys.startChannel(this)}
+   else if(inp.heal&&!air){
+    if(HealSys.canChannel(this))HealSys.startChannel(this);
+    else if(COMBAT.heal.mode==='full'&&this.hp>=MAXHP*COMBAT.heal.medkit.maxHpToUse&&this.fullWarnCd<=0&&this.medkitCharges>0&&this.healCd<=0){this.fullWarnCd=45;G.banner2(this.x,this.y+112,'HP PENUH',9,'#bfeaff')}
+   }
    else if(inp.attack&&this.tryAttack(inp,G)){/* mulai serang */}
    else if(!air){
     if(inp.up){SND.play('jump');this.vy=JUMPV;const dj=mvx(inp);this.vx=Math.abs(dj)>.25?Math.sign(dj)*jx:0;this.setState('jump','jump')}
@@ -1241,12 +1286,12 @@ class Fighter{
    ctx.restore();
   }
   if(this.state==='heal'){
-   const pr=Math.min(1,this.healT/COMBAT.heal.channel.ticks);
+   const pr=Math.min(1,this.healT/COMBAT.heal.medkit.castTicks);
    ctx.save();
-   ctx.globalAlpha=.65;ctx.strokeStyle='#5ee06a';ctx.lineWidth=2;
+   ctx.globalAlpha=.75;ctx.strokeStyle='#5ee06a';ctx.lineWidth=2;
    ctx.beginPath();ctx.ellipse(px,GROUND,24+4*Math.sin(this.healT*.3),5,0,0,7);ctx.stroke();
-   ctx.fillStyle='#000b';ctx.fillRect(px-18,py-106,36,5);
-   ctx.fillStyle='#5ee06a';ctx.fillRect(px-17,py-105,34*pr,3);
+   ctx.fillStyle='#000d';ctx.fillRect(px-22,py-112,44,6);
+   ctx.fillStyle='#5ee06a';ctx.fillRect(px-21,py-111,42*pr,4);
    ctx.restore();
   }
  }
@@ -2718,7 +2763,7 @@ const G={
   if(def.y>0&&!m.drain&&!m.pierce)def.juggleHits++;
   def.lastHitKind=tag==='PUNISH!'?'punish':(tag==='COUNTER!'?'counter':(m.kd||m.big?'heavy':'normal'));
   def.hp=Math.max(0,def.hp-d);def.flashT=2;def.squashT=6;if(!(def.armorT>0))def.combo++;
-  att.en=Math.min(MAXEN,att.en+d*2.2);def.en=Math.min(MAXEN,def.en+d*1.3);
+  att.en=Math.min(MAXEN,att.en+d*2.2);def.en=Math.min(MAXEN,def.en+d*1.3*(def.medkitRegenT>0?.5:1));
   const hStun=Math.max(6,Math.round((m.stun||16)*(def.def.stunMul||1)*(tag?1.45:1)));
   if(att.an){const remRec=Math.max(1,animTicks(att.an)+(m.end||8)-att.t);att.lastFrameAdv=hStun-remRec}
   if(m.kd||def.hp<=0||def.combo>=(def.def.comboKd||4)||def.y>0)def.knockdown(dir,m.kb||3);
@@ -3051,9 +3096,9 @@ const G={
    ctx.fillStyle=f.en>=ULTC&&((this.pt>>3)&1)?'#ffd54a':'#4fc3ff';ctx.fillRect(right?x+w-ew:x,24,ew,4);ctx.fillStyle='#fff';ctx.fillRect(right?x+w-w*ULTC/MAXEN:x+w*ULTC/MAXEN,23,1,6);
    if(f.gm<99){const gw=w*.6,gx=right?x+w-gw:x,g=gw*Math.max(0,f.gm)/100;ctx.fillStyle='#000a';ctx.fillRect(gx-1,30,gw+2,4);ctx.fillStyle=f.gm<30?'#ff5c3c':'#ffd27a';ctx.fillRect(right?x+w-g:x,31,g,2)}
    if(COMBAT.heal.mode==='full'){
-    const hx=right?x+w-14:x,rem=Math.max(0,COMBAT.heal.channel.maxPerRound-(f.healUses||0));
-    ctx.fillStyle=rem>0&&f.healCd<=0&&f.en>=COMBAT.heal.channel.cost?'#5ee06a':'#667';
-    ctx.font='bold 7px monospace';ctx.textAlign='left';ctx.fillText('+'+rem,hx,38);
+    const hx=right?x+w-22:x,rem=Math.max(0,f.medkitCharges||0);
+    ctx.fillStyle=rem>0&&f.healCd<=0&&f.hp<MAXHP*COMBAT.heal.medkit.maxHpToUse?'#5ee06a':'#778';
+    ctx.font='bold 7px monospace';ctx.textAlign='left';ctx.fillText('✚×'+rem,hx,38);
    }
    ctx.font='bold 8px monospace';ctx.fillStyle='#fff';ctx.textAlign=right?'right':'left';ctx.fillText(f.label,right?x+w:x,9);
    if(f.en>=ULTC&&((this.pt>>3)&1)){ctx.fillStyle='#ffd54a';ctx.fillText('ULT READY!',right?x+w:x,43)}
