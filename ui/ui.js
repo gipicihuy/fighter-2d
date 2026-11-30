@@ -228,7 +228,13 @@
               <div class="ui-hud-meta">
                 <canvas class="ui-hud-avatar" id="ui-hud-p1-avatar" width="28" height="28"></canvas>
                 <span class="ui-hud-name" id="ui-hud-p1-name">P1</span>
-                <span class="ui-hud-medkit" id="ui-hud-p1-medkit">✚×3 [H]</span>
+                <div class="ui-hud-medkit" id="ui-hud-p1-medkit" title="Medkit: pulihkan HP. Tekan H">
+                  <svg class="ui-med-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4z" fill="currentColor"/></svg>
+                  <span class="ui-med-lbl">MEDKIT</span>
+                  <span class="ui-med-pips" id="ui-hud-p1-medpips"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+                  <span class="ui-med-st" id="ui-hud-p1-medst">SIAP</span>
+                  <kbd class="ui-med-key" id="ui-hud-p1-medkey">H</kbd>
+                </div>
               </div>
               <div class="ui-hud-hp-box">
                 <div class="ui-hud-hp-ghost" id="ui-hud-p1-ghost"></div>
@@ -2597,11 +2603,26 @@
         p1Med.style.display = fullHeal ? '' : 'none';
         if (fullHeal) {
           const rem = Math.max(0, p1.medkitCharges || 0);
-          const cd = p1.healCd > 0 ? ` ${Math.ceil(p1.healCd / 60)}s` : ' [H]';
-          p1Med.textContent = `✚×${rem}${cd}`;
+          const maxC = (global.COMBAT.heal.medkit && global.COMBAT.heal.medkit.charges) || 3;
+          const pipsEl = document.getElementById('ui-hud-p1-medpips');
+          const stEl = document.getElementById('ui-hud-p1-medst');
+          const keyEl = document.getElementById('ui-hud-p1-medkey');
+          if (pipsEl) {
+            const dots = pipsEl.children;
+            for (let i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i < rem);
+          }
+          if (keyEl) {
+            const isTouch = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
+            keyEl.style.display = isTouch ? 'none' : '';
+          }
           const rdy = global.HealSys && global.HealSys.canChannel(p1);
-          p1Med.classList.toggle('is-dim', !rdy);
-          p1Med.classList.toggle('is-low', Boolean(rdy && p1.hp < 40));
+          let stText = 'SIAP', stCls = 'is-ready';
+          if (p1.state === 'heal') { stText = 'MENGOBATI…'; stCls = 'is-cast'; }
+          else if (rem <= 0) { stText = 'HABIS'; stCls = 'is-empty'; }
+          else if (p1.healCd > 0) { stText = `COOLDOWN ${Math.ceil(p1.healCd / 60)}d`; stCls = 'is-cd'; }
+          else if (p1.hp >= global.MAXHP * ((global.COMBAT.heal.medkit && global.COMBAT.heal.medkit.maxHpToUse) || 0.9)) { stText = 'HP PENUH'; stCls = 'is-full'; }
+          if (stEl && stEl.textContent !== stText) stEl.textContent = stText;
+          p1Med.className = 'ui-hud-medkit ' + stCls + (rdy && p1.hp < 40 ? ' is-low' : '');
         }
       }
       if (p1Name) p1Name.textContent = p1.label || 'P1';

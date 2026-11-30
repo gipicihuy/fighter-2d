@@ -40,6 +40,7 @@ canvas{image-rendering:pixelated;display:block;background:#000}
 #pad [data-k=ult]{--x:3;--y:1.2;--s:.85;--c:#ff5c5c}
 #pad [data-k=dash]{--x:3.05;--y:2.35;--s:.8;--c:#9be7ff}
 #pad [data-k=heal]{--x:3.05;--y:.2;--s:.75;--c:#5ee06a}
+#pad .pad-badge{position:absolute;top:-3px;right:-3px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#101b14;border:1px solid #5ee06a;color:#5ee06a;font:800 9px/12px monospace;text-align:center;pointer-events:none}
 #pad button.cd::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p,0)*1%),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.5px));pointer-events:none}
 #pad button.dim{opacity:.4}
 #pad button.ready{opacity:1;box-shadow:0 0 10px 1px var(--c)}
@@ -59,7 +60,7 @@ canvas{image-rendering:pixelated;display:block;background:#000}
 
 <div id="pad">
   <div id="stick"><div id="knob"></div></div>
-  <div class="grp r"><button data-k="punch" aria-label="Pukul" title="Pukul"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="6" width="4.2" height="8" rx="2.1"/><rect x="7.9" y="4" width="4.2" height="9" rx="2.1"/><rect x="11.9" y="4" width="4.2" height="9" rx="2.1"/><rect x="15.8" y="6" width="4.2" height="8" rx="2.1"/><path d="M4 12h16v3.5a5.5 5.5 0 0 1-5.5 5.5h-5A5.5 5.5 0 0 1 4 15.5z"/><path d="M8 9.5v3.5M12 8.5v4.5M16 9.5v3.5M6.5 17h6" stroke="rgba(0,0,0,.4)" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button><button data-k="kick" aria-label="Tendang" title="Tendang"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h5.5v8.5l5.7 3.3a2 2 0 0 1 1 1.7V20H7.5v-5.2L9 12.5z"/><path d="M1.5 9h4M2.5 13h3.5M1.5 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button><button data-k="heavy" aria-label="Pukulan berat" title="Pukulan berat"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,1.5 14.4,8 20.5,5 17.4,11 22.5,13.5 16.2,15.4 17.6,22 12,17.6 6.4,22 7.8,15.4 1.5,13.5 6.6,11 3.5,5 9.6,8"/></svg></button><button data-k="up" aria-label="Lompat" title="Lompat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 11.5L12 5l6.5 6.5"/><path d="M5.5 19L12 12.5 18.5 19"/></svg></button><button data-k="skill" aria-label="Skill" title="Skill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 1.5c.8 4.2 5.5 6.3 5.5 11.7a6 6 0 0 1-12 0c0-2.3 1.1-3.8 2.4-4.9.1 2 .9 3 1.9 3.3-.6-4 .2-7.3 2.2-10.1z"/></svg></button><button data-k="ult" aria-label="ULT" title="ULT"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="13.5,1.5 4.5,13.5 11,13.5 9.5,22.5 19.5,9.5 13,9.5"/></svg></button><button data-k="dash" aria-label="Dash" title="Dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg></button><button data-k="heal" aria-label="Heal" title="Heal (H)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg></button></div>
+  <div class="grp r"><button data-k="punch" aria-label="Pukul" title="Pukul"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="6" width="4.2" height="8" rx="2.1"/><rect x="7.9" y="4" width="4.2" height="9" rx="2.1"/><rect x="11.9" y="4" width="4.2" height="9" rx="2.1"/><rect x="15.8" y="6" width="4.2" height="8" rx="2.1"/><path d="M4 12h16v3.5a5.5 5.5 0 0 1-5.5 5.5h-5A5.5 5.5 0 0 1 4 15.5z"/><path d="M8 9.5v3.5M12 8.5v4.5M16 9.5v3.5M6.5 17h6" stroke="rgba(0,0,0,.4)" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></button><button data-k="kick" aria-label="Tendang" title="Tendang"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h5.5v8.5l5.7 3.3a2 2 0 0 1 1 1.7V20H7.5v-5.2L9 12.5z"/><path d="M1.5 9h4M2.5 13h3.5M1.5 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button><button data-k="heavy" aria-label="Pukulan berat" title="Pukulan berat"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12,1.5 14.4,8 20.5,5 17.4,11 22.5,13.5 16.2,15.4 17.6,22 12,17.6 6.4,22 7.8,15.4 1.5,13.5 6.6,11 3.5,5 9.6,8"/></svg></button><button data-k="up" aria-label="Lompat" title="Lompat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 11.5L12 5l6.5 6.5"/><path d="M5.5 19L12 12.5 18.5 19"/></svg></button><button data-k="skill" aria-label="Skill" title="Skill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 1.5c.8 4.2 5.5 6.3 5.5 11.7a6 6 0 0 1-12 0c0-2.3 1.1-3.8 2.4-4.9.1 2 .9 3 1.9 3.3-.6-4 .2-7.3 2.2-10.1z"/></svg></button><button data-k="ult" aria-label="ULT" title="ULT"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="13.5,1.5 4.5,13.5 11,13.5 9.5,22.5 19.5,9.5 13,9.5"/></svg></button><button data-k="dash" aria-label="Dash" title="Dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6"/></svg></button><button data-k="heal" aria-label="Medkit" title="Medkit: pulihkan HP"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg><span class="pad-badge" id="padHealN">3</span></button></div>
 </div>
 
 <div id="menu" class="ov hide">
@@ -471,10 +472,12 @@ function padState(){
   const hh=!(p&&G.phase!=='menu'&&COMBAT.heal.mode==='full');
   if(padHeal._h!==hh){padHeal._h=hh;padHeal.style.display=hh?'none':''}
   if(!hh&&p){
-   const rdy=p.healCd<=0&&p.medkitCharges>0&&p.hp<MAXHP*COMBAT.heal.medkit.maxHpToUse;
+   const rdy=HealSys.canChannel(p);
    const pr=p.healCd>0?Math.round((1-p.healCd/COMBAT.heal.medkit.cd)*100):100;
    if(padHeal._p!==pr){padHeal._p=pr;padHeal.style.setProperty('--p',pr)}
    if(padHeal._r!==rdy){padHeal._r=rdy;padHeal.classList.toggle('ready',rdy);padHeal.classList.toggle('dim',!rdy)}
+   const bn=$('padHealN'),ch=Math.max(0,p.medkitCharges||0);
+   if(bn&&bn._c!==ch){bn._c=ch;bn.textContent=String(ch)}
   }
  }
  for(const[b,c]of[[padSkill,20],[padUlt,ULTC]]){
@@ -3228,13 +3231,17 @@ const G={
     ctx.fillText('EN '+Math.floor(f.en)+'/'+MAXEN,right?x+2:x+w-2,28);
    }
    if(f.gm<99){const gw=w*.6,gx=right?x+w-gw:x,g=gw*Math.max(0,f.gm)/100;ctx.fillStyle='#000a';ctx.fillRect(gx-1,30,gw+2,4);ctx.fillStyle=f.gm<30?'#ff5c3c':'#ffd27a';ctx.fillRect(right?x+w-g:x,31,g,2)}
-   if(COMBAT.heal.mode==='full'){
-    const hx=right?x+w-42:x+22,rem=Math.max(0,f.medkitCharges||0),rdy=HealSys.canChannel(f);
-    const lowBlink=!right&&f.hp<40&&rdy&&((this.pt>>4)&1);
-    ctx.fillStyle=lowBlink?'#ffffff':(rdy?'#5ee06a':'#778');
-    ctx.font='bold 7px monospace';ctx.textAlign='left';
-    const cdTxt=f.healCd>0?' '+Math.ceil(f.healCd/60)+'s':(!right&&rem>0?' [H]':'');
-    ctx.fillText('✚×'+rem+cdTxt,hx,38);
+   if(COMBAT.heal.mode==='full'&&!right){
+    const hx=x,rem=Math.max(0,f.medkitCharges||0),rdy=HealSys.canChannel(f);
+    const lowBlink=f.hp<40&&rdy&&((this.pt>>4)&1);
+    ctx.font='bold 6px monospace';ctx.textAlign='left';
+    ctx.fillStyle=lowBlink?'#ffffff':(rdy?'#5ee06a':'#8a95a5');
+    const st=f.state==='heal'?'MENGOBATI':(rem<=0?'HABIS':(f.healCd>0?Math.ceil(f.healCd/60)+'d':(f.hp>=MAXHP*COMBAT.heal.medkit.maxHpToUse?'PENUH':'SIAP')));
+    ctx.fillText('MEDKIT '+st,hx,38);
+    for(let mi=0;mi<COMBAT.heal.medkit.charges;mi++){
+     ctx.fillStyle=mi<rem?(rdy?'#5ee06a':'#8a95a5'):'#26303d';
+     ctx.beginPath();ctx.arc(hx+46+mi*5,36,1.6,0,7);ctx.fill();
+    }
    }
    ctx.font='bold 8px monospace';ctx.fillStyle='#fff';ctx.textAlign=right?'right':'left';ctx.fillText(f.label,right?x+w:x,9);
    if(f.en>=ULTC&&((this.pt>>3)&1)){ctx.fillStyle='#ffd54a';ctx.fillText('ULT READY!',right?x+w:x,43)}

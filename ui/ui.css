@@ -2429,19 +2429,36 @@
 
 .ui-hud-medkit {
   margin-left: auto;
-  font-family: monospace;
-  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: system-ui, sans-serif;
+  font-size: 9px;
   font-weight: 800;
-  padding: 1px 5px;
+  padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(16, 28, 20, 0.78);
+  background: rgba(12, 22, 16, 0.85);
   border: 1px solid rgba(94, 224, 106, 0.45);
   color: #5ee06a;
   white-space: nowrap;
 }
-.ui-hud-medkit.is-dim { color: #7a8594; border-color: rgba(122, 133, 148, 0.35); }
-.ui-hud-medkit.is-low { animation: uiMedBlink 0.7s ease-in-out infinite alternate; }
-@keyframes uiMedBlink { to { background: rgba(94, 224, 106, 0.35); color: #fff; } }
+.ui-med-ico { width: 10px; height: 10px; flex-shrink: 0; }
+.ui-med-lbl { letter-spacing: 0.5px; }
+.ui-med-pips { display: inline-flex; gap: 2px; align-items: center; }
+.ui-med-pips i { display: block; width: 6px; height: 6px; border-radius: 50%; border: 1px solid #5ee06a; background: transparent; }
+.ui-med-pips i.on { background: #5ee06a; box-shadow: 0 0 4px rgba(94, 224, 106, 0.7); }
+.ui-med-st { font-size: 9px; letter-spacing: 0.3px; }
+.ui-med-key {
+  font-family: monospace; font-size: 9px; font-weight: 800;
+  padding: 0 4px; border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.35); color: #fff;
+}
+.ui-hud-medkit.is-cd, .ui-hud-medkit.is-full { color: #9aa5b4; border-color: rgba(154, 165, 180, 0.35); }
+.ui-hud-medkit.is-empty { color: #d46a6a; border-color: rgba(212, 106, 106, 0.38); }
+.ui-hud-medkit.is-empty .ui-med-pips i { border-color: #d46a6a; }
+.ui-hud-medkit.is-cast { color: #8eff9a; border-color: #8eff9a; animation: uiMedBlink 0.5s ease-in-out infinite alternate; }
+.ui-hud-medkit.is-low { animation: uiMedBlink 0.9s ease-in-out infinite alternate; }
+@keyframes uiMedBlink { to { background: rgba(94, 224, 106, 0.28); color: #fff; } }
 
 .ui-hud-hp-live {
   position: absolute;
