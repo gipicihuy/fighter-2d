@@ -3225,10 +3225,14 @@ const G={
     ctx.strokeText(hNum+' / '+MAXHP,hx,19);ctx.fillText(hNum+' / '+MAXHP,hx,19);
    }
    const ew=w*(f.en/MAXEN);ctx.fillStyle='#000a';ctx.fillRect(x-1,23,w+2,6);
-   ctx.fillStyle=f.en>=ULTC&&((this.pt>>3)&1)?'#ffd54a':'#4fc3ff';ctx.fillRect(right?x+w-ew:x,24,ew,4);ctx.fillStyle='#fff';ctx.fillRect(right?x+w-w*ULTC/MAXEN:x+w*ULTC/MAXEN,23,1,6);
+   ctx.fillStyle=f.en>=ULTC?'#ffd54a':(f.en>=20?'#4fc3ff':'#506b82');ctx.fillRect(right?x+w-ew:x,24,ew,4);
+   ctx.fillStyle='#fff6';ctx.fillRect(right?x+w-w*.2:x+w*.2,23,1,6);
+   ctx.fillStyle='#ffd54a';ctx.fillRect(right?x+w-w*ULTC/MAXEN:x+w*ULTC/MAXEN,23,1,6);
    if(COMBAT.hpBar.number){
-    ctx.font='bold 5.5px monospace';ctx.textAlign=right?'left':'right';ctx.fillStyle='#bfeaff';
-    ctx.fillText('EN '+Math.floor(f.en)+'/'+MAXEN,right?x+2:x+w-2,28);
+    const enSt=f.en>=ULTC?'ULT SIAP!':(f.en>=20?'SKILL SIAP':String(Math.floor(f.en)));
+    ctx.font='bold 5.5px monospace';ctx.textAlign=right?'left':'right';
+    ctx.fillStyle=f.en>=ULTC?'#ffd54a':(f.en>=20?'#7fe3ff':'#9ab0c4');
+    ctx.fillText(enSt,right?x+2:x+w-2,28);
    }
    if(f.gm<99){const gw=w*.6,gx=right?x+w-gw:x,g=gw*Math.max(0,f.gm)/100;ctx.fillStyle='#000a';ctx.fillRect(gx-1,30,gw+2,4);ctx.fillStyle=f.gm<30?'#ff5c3c':'#ffd27a';ctx.fillRect(right?x+w-g:x,31,g,2)}
    if(COMBAT.heal.mode==='full'&&!right){
@@ -3244,7 +3248,7 @@ const G={
     }
    }
    ctx.font='bold 8px monospace';ctx.fillStyle='#fff';ctx.textAlign=right?'right':'left';ctx.fillText(f.label,right?x+w:x,9);
-   if(f.en>=ULTC&&((this.pt>>3)&1)){ctx.fillStyle='#ffd54a';ctx.fillText('ULT READY!',right?x+w:x,43)}
+   if(f.en>=ULTC&&((this.pt>>3)&1)){ctx.fillStyle='#ffd54a';ctx.textAlign=right?'right':'left';ctx.fillText('ULT SIAP!',right?x+w:x,45)}
    for(let i=0;i<WIN_ROUNDS;i++){ctx.fillStyle=i<f.wins?'#ffd54a':'#fff3';ctx.beginPath();ctx.arc((right?x+w-4-i*9:x+4+i*9),36,3,0,7);ctx.fill()}
   };
   bar(this.p1,12,false);if(this.allies.length)this.allyBars();

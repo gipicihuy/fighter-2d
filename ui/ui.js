@@ -242,11 +242,18 @@
                 <div class="ui-hud-hp-live" id="ui-hud-p1-live"></div>
                 <span class="ui-hud-hp-num" id="ui-hud-p1-hpnum">100 / 100</span>
               </div>
-              <div class="ui-hud-en-box">
-                <div class="ui-hud-en-live" id="ui-hud-p1-en"></div>
-                <div class="ui-hud-en-seg-20"></div>
-                <div class="ui-hud-en-seg-50"></div>
-                <span class="ui-hud-en-num" id="ui-hud-p1-ennum">EN 25/100</span>
+              <div class="ui-hud-en-row">
+                <span class="ui-hud-en-lbl">ENERGI</span>
+                <div class="ui-hud-en-box">
+                  <div class="ui-hud-en-live" id="ui-hud-p1-en"></div>
+                  <div class="ui-hud-en-seg-20" title="Skill (20)"><svg viewBox="0 0 12 12"><path d="M6 1c.5 2.4 3 3.6 3 6.5a3.2 3.2 0 0 1-6.4 0c0-1.3.6-2.2 1.3-2.8 0 1.1.5 1.7 1 1.9-.3-2.2.2-4 1.1-5.6z" fill="currentColor"/></svg></div>
+                  <div class="ui-hud-en-seg-50" title="ULT (50)"><svg viewBox="0 0 12 12"><polygon points="7,1 2.5,6.8 5.8,6.8 5,11 9.8,5 6.5,5" fill="currentColor"/></svg></div>
+                </div>
+                <span class="ui-hud-en-st" id="ui-hud-p1-ennum">25</span>
+              </div>
+              <div class="ui-hud-gm-row" id="ui-hud-p1-gmrow" style="display:none;">
+                <span class="ui-hud-gm-lbl">GUARD</span>
+                <div class="ui-hud-gm-box"><div class="ui-hud-gm-live" id="ui-hud-p1-gm"></div></div>
               </div>
             </div>
 
@@ -275,11 +282,18 @@
                 <div class="ui-hud-hp-live" id="ui-hud-p2-live"></div>
                 <span class="ui-hud-hp-num" id="ui-hud-p2-hpnum">100 / 100</span>
               </div>
-              <div class="ui-hud-en-box">
-                <div class="ui-hud-en-live" id="ui-hud-p2-en"></div>
-                <div class="ui-hud-en-seg-20"></div>
-                <div class="ui-hud-en-seg-50"></div>
-                <span class="ui-hud-en-num" id="ui-hud-p2-ennum">EN 25/100</span>
+              <div class="ui-hud-en-row">
+                <span class="ui-hud-en-lbl">ENERGI</span>
+                <div class="ui-hud-en-box">
+                  <div class="ui-hud-en-live" id="ui-hud-p2-en"></div>
+                  <div class="ui-hud-en-seg-20" title="Skill (20)"><svg viewBox="0 0 12 12"><path d="M6 1c.5 2.4 3 3.6 3 6.5a3.2 3.2 0 0 1-6.4 0c0-1.3.6-2.2 1.3-2.8 0 1.1.5 1.7 1 1.9-.3-2.2.2-4 1.1-5.6z" fill="currentColor"/></svg></div>
+                  <div class="ui-hud-en-seg-50" title="ULT (50)"><svg viewBox="0 0 12 12"><polygon points="7,1 2.5,6.8 5.8,6.8 5,11 9.8,5 6.5,5" fill="currentColor"/></svg></div>
+                </div>
+                <span class="ui-hud-en-st" id="ui-hud-p2-ennum">25</span>
+              </div>
+              <div class="ui-hud-gm-row" id="ui-hud-p2-gmrow" style="display:none;">
+                <span class="ui-hud-gm-lbl">GUARD</span>
+                <div class="ui-hud-gm-box"><div class="ui-hud-gm-live" id="ui-hud-p2-gm"></div></div>
               </div>
             </div>
           </div>
@@ -2582,7 +2596,22 @@
           ? Math.min(100, Math.max(0, (p1.hp + p1.recHp) / global.MAXHP) * 100) : 0;
         p1Rec.style.width = p1RecPct + '%';
       }
-      if (p1En) p1En.style.width = p1EnPct + '%';
+      const updEnergy = (f, barEl, stEl, gmRow, gmBar) => {
+        if (barEl) {
+          barEl.style.width = Math.max(0, (f.en / global.MAXEN) * 100) + '%';
+          barEl.className = 'ui-hud-en-live ' + (f.en >= global.ULTC ? 'is-ult' : (f.en >= 20 ? 'is-skill' : 'is-low'));
+        }
+        if (stEl) {
+          const stTxt = f.en >= global.ULTC ? 'ULT SIAP!' : (f.en >= 20 ? 'SKILL SIAP' : String(Math.floor(f.en)));
+          if (stEl.textContent !== stTxt) stEl.textContent = stTxt;
+          stEl.className = 'ui-hud-en-st ' + (f.en >= global.ULTC ? 'is-ult' : (f.en >= 20 ? 'is-skill' : 'is-low'));
+        }
+        if (gmRow && gmBar) {
+          const showGm = f.gm < 99 || f.state === 'block';
+          gmRow.style.display = showGm ? 'flex' : 'none';
+          if (showGm) gmBar.style.width = Math.max(0, Math.min(100, f.gm)) + '%';
+        }
+      };
       const showNum = !(global.COMBAT && global.COMBAT.hpBar && global.COMBAT.hpBar.number === false);
       const p1HpNum = document.getElementById('ui-hud-p1-hpnum');
       const p1EnNum = document.getElementById('ui-hud-p1-ennum');
@@ -2594,10 +2623,7 @@
           p1HpNum.textContent = `${n} / ${global.MAXHP}`;
         }
       }
-      if (p1EnNum) {
-        p1EnNum.style.display = showNum ? '' : 'none';
-        if (showNum) p1EnNum.textContent = `EN ${Math.floor(p1.en)}/${global.MAXEN}`;
-      }
+      updEnergy(p1, p1En, p1EnNum, document.getElementById('ui-hud-p1-gmrow'), document.getElementById('ui-hud-p1-gm'));
       if (p1Med) {
         const fullHeal = global.COMBAT && global.COMBAT.heal && global.COMBAT.heal.mode === 'full';
         p1Med.style.display = fullHeal ? '' : 'none';
@@ -2646,20 +2672,7 @@
             ? Math.min(100, Math.max(0, (p2.hp + p2.recHp) / global.MAXHP) * 100) : 0;
           p2Rec.style.width = p2RecPct + '%';
         }
-        if (p2En) p2En.style.width = p2EnPct + '%';
-        const p2HpNum = document.getElementById('ui-hud-p2-hpnum');
-        const p2EnNum = document.getElementById('ui-hud-p2-ennum');
-        if (p2HpNum) {
-          p2HpNum.style.display = showNum ? '' : 'none';
-          if (showNum) {
-            const n = p2.hp <= 0 ? 0 : Math.max(1, Math.ceil(p2.hpNumShow || p2.hp));
-            p2HpNum.textContent = `${n} / ${global.MAXHP}`;
-          }
-        }
-        if (p2EnNum) {
-          p2EnNum.style.display = showNum ? '' : 'none';
-          if (showNum) p2EnNum.textContent = `EN ${Math.floor(p2.en)}/${global.MAXEN}`;
-        }
+        updEnergy(p2, p2En, p2EnNum, document.getElementById('ui-hud-p2-gmrow'), document.getElementById('ui-hud-p2-gm'));
         if (p2Name) p2Name.textContent = p2.label || 'CPU';
       }
 
