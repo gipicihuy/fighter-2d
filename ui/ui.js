@@ -371,89 +371,256 @@
         exit() { sPressStart.classList.remove('is-active'); }
       };
 
-      // 3. Main Menu Screen
+      // 3. Main Menu Screen (AAA Fighting Game Asymmetrical Layout)
       const sMain = this.createScreenElement(root, 'main', `
-        <div class="ui-bg-lines"></div>
-        <div class="ui-top-bar">
-          <span style="font-family:'RoadRage'; font-size:22px; color:var(--focus); letter-spacing:2px; transform:skew(var(--skew));">FIGHTER 2D</span>
-          <div class="ui-top-actions">
-            <span style="font-size:11px; color:var(--tx-mute); font-family:monospace;">v1.2.0 • 686e3be</span>
-            <button class="ui-btn is-icon" id="ui-main-snd" aria-label="Suara">🔊</button>
-            <button class="ui-btn is-icon" id="ui-main-fs" aria-label="Layar Penuh">⛶</button>
-          </div>
+        <div class="mm-base" aria-hidden="true"></div>
+        <div class="mm-plane" aria-hidden="true">
+          <svg class="mm-svg-land" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <pattern id="mm-hatch-pat" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
+                <line x1="0" y1="0" x2="0" y2="18" stroke="#3A3A38" stroke-width="1" stroke-opacity="0.35"/>
+              </pattern>
+              <clipPath id="mm-plane-clip">
+                <polygon points="700,0 1920,0 1920,1080 440,1080"/>
+              </clipPath>
+            </defs>
+            <polygon points="700,0 1920,0 1920,1080 440,1080" fill="#141414"/>
+            <rect x="440" y="0" width="1480" height="1080" fill="url(#mm-hatch-pat)" clip-path="url(#mm-plane-clip)"/>
+          </svg>
+          <svg class="mm-svg-port" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <pattern id="mm-hatch-pat-p" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
+                <line x1="0" y1="0" x2="0" y2="18" stroke="#3A3A38" stroke-width="1" stroke-opacity="0.35"/>
+              </pattern>
+              <clipPath id="mm-plane-clip-p">
+                <polygon points="0,520 1080,360 1080,1920 0,1920"/>
+              </clipPath>
+            </defs>
+            <polygon points="0,520 1080,360 1080,1920 0,1920" fill="#141414"/>
+            <rect x="0" y="360" width="1080" height="1560" fill="url(#mm-hatch-pat-p)" clip-path="url(#mm-plane-clip-p)"/>
+          </svg>
         </div>
 
-        <div class="ui-main-layout">
-          <div class="ui-menu-col">
-            <button class="ui-btn ui-menu-item is-primary" id="ui-btn-play">
-              <span>BERTANDING</span>
-              <span style="font-size:16px;">▶</span>
-            </button>
-            <button class="ui-btn ui-menu-item" id="ui-btn-training">
-              <span>LATIHAN</span>
-            </button>
-            <button class="ui-btn ui-menu-item is-disabled">
-              <span>MODE CERITA</span>
-              <span class="ui-menu-badge-disabled">SEGERA</span>
-            </button>
-            <button class="ui-btn ui-menu-item" id="ui-btn-versus-quick">
-              <span>VERSUS 1V1</span>
-            </button>
-            <button class="ui-btn ui-menu-item" id="ui-btn-settings">
-              <span>PENGATURAN</span>
-            </button>
-            <button class="ui-btn ui-menu-item" id="ui-btn-credits">
-              <span>KREDIT</span>
-            </button>
+        <div class="mm-slab" aria-hidden="true">
+          <svg class="mm-svg-land" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+            <polygon class="mm-slab-main" points="1180,0 1470,0 1200,1080 910,1080" fill="#FFD54A"/>
+            <polygon class="mm-slab-stripe" points="1500,0 1526,0 1256,1080 1230,1080" fill="#F5F5F0"/>
+            <polygon class="mm-slab-outline" points="1580,0 1920,0 1920,1080 1310,1080" fill="none" stroke="#FFD54A" stroke-width="2" stroke-opacity="0.55"/>
+            <g class="mm-slab-idle-lines" stroke="#FFD54A" stroke-width="2" stroke-opacity="0.25">
+              <line x1="1150" y1="-100" x2="880" y2="1180"/>
+              <line x1="1490" y1="-100" x2="1220" y2="1180"/>
+            </g>
+            <g class="mm-corner-bracket" fill="none" stroke="#F5F5F0" stroke-width="3">
+              <polyline points="1787,43 1843,43 1843,99"/>
+              <polyline points="1773,57 1829,57 1829,113"/>
+            </g>
+          </svg>
+          <svg class="mm-svg-port" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+            <polygon class="mm-slab-main" points="0,430 1080,270 1080,420 0,580" fill="#FFD54A"/>
+            <polygon class="mm-slab-stripe" points="0,600 1080,440 1080,466 0,626" fill="#F5F5F0"/>
+          </svg>
+        </div>
+
+        <div class="mm-ghost" aria-hidden="true">
+          <div class="mm-ghost-text" id="ui-hero-ghost">CEO SAWIT</div>
+        </div>
+
+        <div class="mm-beams" aria-hidden="true">
+          <div class="mm-beam mm-beam-1"></div>
+          <div class="mm-beam mm-beam-2"></div>
+        </div>
+
+        <div class="mm-hero-wrap" aria-hidden="true">
+          <div id="ui-hero-aura" style="display:none;"></div>
+          <canvas id="ui-hero-canvas"></canvas>
+          <div class="mm-swap-wipe" id="mm-swap-wipe"></div>
+        </div>
+
+        <div class="mm-plate" aria-hidden="true">
+          <svg class="mm-svg-land" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+            <polygon points="0,930 1920,830 1920,1080 0,1080" fill="#050505"/>
+            <line x1="0" y1="930" x2="1920" y2="830" stroke="#FFD54A" stroke-width="4"/>
+          </svg>
+          <svg class="mm-svg-port" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+            <polygon points="0,840 1080,790 1080,1920 0,1920" fill="#050505"/>
+            <line x1="0" y1="840" x2="1080" y2="790" stroke="#FFD54A" stroke-width="4"/>
+          </svg>
+        </div>
+
+        <div class="mm-edge-fade" aria-hidden="true"></div>
+
+        <div class="mm-info" id="mm-info">
+          <div class="mm-tier-pill" id="ui-hero-tier">TIER S</div>
+          <div class="ui-hero-name" id="ui-hero-name">CEO SAWIT</div>
+          <div class="ui-hero-tagline" id="ui-hero-tagline">Raja Monopoli Perkebunan</div>
+          <div class="mm-tags" id="ui-hero-tags"></div>
+          <div class="mm-indicators" id="ui-hero-indicators" role="tablist" aria-label="Pilih Karakter Showcase"></div>
+        </div>
+
+        <div class="mm-left">
+          <div class="mm-logo">
+            <div class="mm-logo-row">
+              <span class="mm-logo-fighter">FIGHTER</span><span class="mm-logo-2d">2D</span>
+            </div>
+            <div class="mm-logo-bar"><span class="mm-logo-cap"></span></div>
+            <div class="mm-logo-tagline">RETRO ARCADE BRAWLER</div>
           </div>
 
-          <div class="ui-hero-col">
-            <div class="ui-hero-stage">
-              <div class="ui-hero-aura" id="ui-hero-aura"></div>
-              <div class="ui-hero-shadow"></div>
-              <canvas id="ui-hero-canvas" width="220" height="220"></canvas>
-            </div>
-            <div class="ui-hero-meta">
-              <div class="ui-hero-name" id="ui-hero-name">CEO SAWIT</div>
-              <div class="ui-hero-tagline" id="ui-hero-tagline">Raja Monopoli Perkebunan</div>
-            </div>
+          <nav class="mm-menu-list" aria-label="Menu Utama">
+            <button class="mm-btn is-selected" id="ui-btn-play" data-idx="0">
+              <span><em class="mm-num">01</em>BERTANDING</span>
+              <span class="mm-chev" aria-hidden="true">▶▶</span>
+            </button>
+            <button class="mm-btn" id="ui-btn-training" data-idx="1">
+              <span><em class="mm-num">02</em>LATIHAN</span>
+              <span class="mm-chev" aria-hidden="true">▶▶</span>
+            </button>
+            <button class="mm-btn is-disabled" aria-disabled="true" tabindex="-1">
+              <span><em class="mm-num">03</em>MODE CERITA</span>
+              <span class="mm-badge-disabled">SEGERA</span>
+            </button>
+            <button class="mm-btn" id="ui-btn-versus-quick" data-idx="2">
+              <span><em class="mm-num">04</em>VERSUS 1V1</span>
+              <span class="mm-chev" aria-hidden="true">▶▶</span>
+            </button>
+            <button class="mm-btn" id="ui-btn-settings" data-idx="3">
+              <span><em class="mm-num">05</em>PENGATURAN</span>
+              <span class="mm-chev" aria-hidden="true">▶▶</span>
+            </button>
+            <button class="mm-btn" id="ui-btn-credits" data-idx="4">
+              <span><em class="mm-num">06</em>KREDIT</span>
+              <span class="mm-chev" aria-hidden="true">▶▶</span>
+            </button>
+          </nav>
+
+          <div class="mm-footer-hint" id="mm-footer-hint" aria-hidden="true">↑↓ PILIH · ENTER OK</div>
+        </div>
+
+        <div class="ui-top-bar">
+          <div class="ui-top-actions">
+            <span class="mm-version">v1.2.0 • 686e3be</span>
+            <button class="mm-util-btn" id="ui-main-snd" aria-label="Suara">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            </button>
+            <button class="mm-util-btn" id="ui-main-fs" aria-label="Layar Penuh">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            </button>
           </div>
         </div>
       `);
 
-      on(sMain, '#ui-btn-play', () => self.go('mode'));
+      on(sMain, '#ui-btn-play', () => { self.playSfx('confirm'); self.go('mode'); });
       on(sMain, '#ui-btn-training', () => {
+        self.playSfx('confirm');
         self.session.mode = 'training';
         self.go('character');
       });
       on(sMain, '#ui-btn-versus-quick', () => {
+        self.playSfx('confirm');
         self.session.mode = 'versus';
         self.go('character');
       });
-      on(sMain, '#ui-btn-settings', () => self.go('settings', { from: 'main' }));
-      on(sMain, '#ui-btn-credits', () => self.go('credits'));
+      on(sMain, '#ui-btn-settings', () => { self.playSfx('confirm'); self.go('settings', { from: 'main' }); });
+      on(sMain, '#ui-btn-credits', () => { self.playSfx('confirm'); self.go('credits'); });
+
+      const updateSndIcon = () => {
+        const sndBtn = q(sMain, '#ui-main-snd');
+        if (!sndBtn) return;
+        const muted = !!(global.SND && global.SND.muted);
+        sndBtn.innerHTML = muted
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+      };
 
       on(sMain, '#ui-main-snd', () => {
         if (global.SND) {
           global.SND.init();
           global.SND.mute(!global.SND.muted);
-          const sndBtn = q(sMain, '#ui-main-snd');
-          if (sndBtn) sndBtn.textContent = global.SND.muted ? '🔇' : '🔊';
+          updateSndIcon();
         }
       });
       on(sMain, '#ui-main-fs', () => {
         if (typeof global.toggleFS === 'function') global.toggleFS();
       });
 
+      // Menu hover / focus SFX (throttled 80ms) & selection sync
+      let lastTickT = 0;
+      const playTickThrottled = () => {
+        const now = performance.now();
+        if (now - lastTickT > 80) {
+          lastTickT = now;
+          self.playSfx('tick');
+        }
+      };
+
+      const menuBtns = Array.prototype.slice.call(qa(sMain, '.mm-btn:not(.is-disabled)'));
+      let selIdx = 0;
+      const setSelected = (idx, withTick) => {
+        if (!menuBtns.length) return;
+        selIdx = (idx + menuBtns.length) % menuBtns.length;
+        menuBtns.forEach((b, i) => {
+          if (i === selIdx) b.classList.add('is-selected');
+          else b.classList.remove('is-selected');
+        });
+        if (withTick) playTickThrottled();
+      };
+
+      menuBtns.forEach((btn, i) => {
+        btn.addEventListener('pointerenter', () => {
+          if (selIdx !== i) setSelected(i, true);
+        });
+        btn.addEventListener('focus', () => {
+          if (selIdx !== i) setSelected(i, true);
+        });
+      });
+
+      let mainKeyHandler = null;
       this.screens.main = {
         id: 'main',
         el: sMain,
         enter() {
+          sMain.classList.remove('mm-exiting');
           sMain.classList.add('is-active');
+          updateSndIcon();
+          setSelected(selIdx, false);
+
+          // Wait for fonts before triggering entrance animation (avoid font flash)
+          const triggerEnter = () => {
+            if (!sMain.classList.contains('is-active')) return;
+            sMain.classList.add('mm-entered');
+          };
+          if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+            Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 300))]).then(triggerEnter);
+          } else {
+            triggerEnter();
+          }
+
+          mainKeyHandler = (e) => {
+            if (!self.cur || self.cur.id !== 'main' || self.locked) return;
+            if (e.code === 'ArrowDown') {
+              e.preventDefault();
+              sMain.classList.add('mm-kbd-active');
+              setSelected(selIdx + 1, true);
+            } else if (e.code === 'ArrowUp') {
+              e.preventDefault();
+              sMain.classList.add('mm-kbd-active');
+              setSelected(selIdx - 1, true);
+            } else if (e.code === 'Enter' || e.code === 'Space') {
+              if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('mm-util-btn')) return;
+              e.preventDefault();
+              if (menuBtns[selIdx]) menuBtns[selIdx].click();
+            }
+          };
+          window.addEventListener('keydown', mainKeyHandler);
           self.startHeroCarousel();
         },
         exit() {
-          sMain.classList.remove('is-active');
+          sMain.classList.add('mm-exiting');
+          sMain.classList.remove('is-active', 'mm-entered', 'mm-kbd-active');
+          if (mainKeyHandler) {
+            window.removeEventListener('keydown', mainKeyHandler);
+            mainKeyHandler = null;
+          }
           self.stopHeroCarousel();
         }
       };
@@ -1203,63 +1370,340 @@
     },
 
     /* -----------------------------------------------------------------
-       Hero Canvas Carousel (Main Menu)
+       Hero Canvas Carousel (Main Menu AAA Showcase)
        ----------------------------------------------------------------- */
     startHeroCarousel() {
+      this.stopHeroCarousel();
+      const sMain = document.getElementById('screen-main');
       const cv = document.getElementById('ui-hero-canvas');
-      if (!cv || !global.G || !global.G.chars) return;
+      if (!sMain || !cv || !global.G || !global.G.chars) return;
       const ctx = cv.getContext('2d');
       const charIds = Object.keys(global.G.chars);
       if (!charIds.length) return;
 
-      let cIdx = 0;
-      let frame = 0;
-      let lastSwap = performance.now();
-      let lastFrameT = performance.now();
+      const wrap = cv.parentElement;
+      const ghostEl = document.getElementById('ui-hero-ghost');
+      const infoEl = document.getElementById('mm-info');
+      const indEl = document.getElementById('ui-hero-indicators');
+      const wipeEl = document.getElementById('mm-swap-wipe');
+      const reducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const updateHeroMeta = (id) => {
-        const meta = global.getCharMeta ? global.getCharMeta(id) : { tagline: 'Petarung Tangguh' };
-        const nameEl = document.getElementById('ui-hero-name');
-        const tagEl = document.getElementById('ui-hero-tagline');
-        const auraEl = document.getElementById('ui-hero-aura');
-        if (nameEl) nameEl.textContent = (global.SHORT && global.SHORT[id]) || id.toUpperCase();
-        if (tagEl) tagEl.textContent = meta.tagline || '';
-        if (auraEl && global.CHARDEF && global.CHARDEF[id] && global.CHARDEF[id].color) {
-          auraEl.style.background = `radial-gradient(circle at center, ${global.CHARDEF[id].color}33 0%, transparent 70%)`;
+      const silCache = new Map();
+      let cw = 800, chPx = 600, dpr = 1, vw = 1280, vh = 720;
+
+      const fitGhostName = () => {
+        if (!ghostEl) return;
+        ghostEl.style.fontSize = '';
+        if (vw < 600 && vh > vw) return; // hidden on mobile portrait
+        const maxW = vw * 0.62;
+        const sw = ghostEl.scrollWidth;
+        if (sw > maxW && sw > 0) {
+          const curFs = parseFloat(getComputedStyle(ghostEl).fontSize) || (vh * 0.34);
+          ghostEl.style.fontSize = Math.floor(curFs * (maxW / sw)) + 'px';
         }
       };
 
+      const measureCanvas = () => {
+        vw = window.innerWidth || 1280;
+        vh = window.innerHeight || 720;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = (wrap && wrap.clientWidth) || vw;
+        chPx = (wrap && wrap.clientHeight) || vh;
+        if (cw < 10) cw = vw;
+        if (chPx < 10) chPx = vh;
+        cv.width = Math.round(cw * dpr);
+        cv.height = Math.round(chPx * dpr);
+        fitGhostName();
+      };
+
+      measureCanvas();
+      let ro = null;
+      if (typeof ResizeObserver !== 'undefined' && wrap) {
+        ro = new ResizeObserver(measureCanvas);
+        ro.observe(wrap);
+      }
+      window.addEventListener('resize', measureCanvas);
+
+      let cIdx = 0;
+      let tickCount = 0;
+      let flashFrames = 6;
+      let lastSwap = performance.now();
+      let lastFrameT = performance.now();
+      let indPaused = false;
+      let swapping = false;
+      let swapTimer1 = null, swapTimer2 = null, swapTimer3 = null;
+
+      // Build clickable character indicators
+      if (indEl) {
+        indEl.innerHTML = '';
+        charIds.forEach((id, i) => {
+          const b = document.createElement('button');
+          b.className = 'mm-ind-bar' + (i === 0 ? ' is-active' : '');
+          b.setAttribute('role', 'tab');
+          b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+          b.setAttribute('aria-label', (global.SHORT && global.SHORT[id]) || id);
+          b.onclick = () => {
+            if (i !== cIdx) swapTo(i);
+          };
+          indEl.appendChild(b);
+        });
+      }
+
+      const onIndEnter = () => { indPaused = true; };
+      const onIndLeave = () => { indPaused = false; lastSwap = performance.now(); };
+      if (indEl) {
+        indEl.addEventListener('pointerenter', onIndEnter);
+        indEl.addEventListener('pointerleave', onIndLeave);
+      }
+
+      const updateIndicators = (activeIdx) => {
+        if (!indEl) return;
+        const bars = indEl.children;
+        for (let i = 0; i < bars.length; i++) {
+          const isAct = i === activeIdx;
+          bars[i].classList.toggle('is-active', isAct);
+          bars[i].setAttribute('aria-selected', isAct ? 'true' : 'false');
+        }
+      };
+
+      const updateHeroMeta = (id) => {
+        const meta = global.getCharMeta ? global.getCharMeta(id) : { tier: 'B', tagline: 'Petarung Tangguh', tags: [] };
+        const name = (global.SHORT && global.SHORT[id]) || id.toUpperCase();
+        const nameEl = document.getElementById('ui-hero-name');
+        const tagEl = document.getElementById('ui-hero-tagline');
+        const tierEl = document.getElementById('ui-hero-tier');
+        const tagsEl = document.getElementById('ui-hero-tags');
+        const auraEl = document.getElementById('ui-hero-aura');
+
+        if (nameEl) nameEl.textContent = name;
+        if (tagEl) tagEl.textContent = meta.tagline || '';
+        if (tierEl) tierEl.textContent = 'TIER ' + (meta.tier || 'B');
+        if (ghostEl) {
+          ghostEl.textContent = name;
+          fitGhostName();
+        }
+        if (tagsEl) {
+          const tags = Array.isArray(meta.tags) ? meta.tags : [];
+          tagsEl.innerHTML = tags.map((t, idx) =>
+            (idx > 0 ? '<span class="mm-tag-sep">/</span>' : '') + `<span class="mm-tag-chip">${t}</span>`
+          ).join('');
+        }
+        if (auraEl) auraEl.style.display = 'none';
+      };
+
+      const getSilhouette = (ch, charId, fid, color) => {
+        const key = charId + ':' + fid + ':' + color;
+        if (silCache.has(key)) return silCache.get(key);
+        const fd = ch && ch.atlas && ch.atlas.frames && ch.atlas.frames[fid];
+        if (!fd || !ch.img) return null;
+        const hs = ch.atlas.hs || 1;
+        const off = document.createElement('canvas');
+        off.width = Math.max(1, Math.round(fd.w * hs));
+        off.height = Math.max(1, Math.round(fd.h * hs));
+        const octx = off.getContext('2d');
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(ch.img, fd.x * hs, fd.y * hs, fd.w * hs, fd.h * hs, 0, 0, off.width, off.height);
+        octx.globalCompositeOperation = 'source-in';
+        octx.fillStyle = color;
+        octx.fillRect(0, 0, off.width, off.height);
+        silCache.set(key, off);
+        return off;
+      };
+
+      const drawSilFrame = (sil, fd, cx, baseY, scale) => {
+        if (!sil || !fd) return;
+        const pv = fd.pivot || [fd.w / 2, fd.h];
+        ctx.drawImage(sil, 0, 0, sil.width, sil.height, cx - pv[0] * scale, baseY - pv[1] * scale, fd.w * scale, fd.h * scale);
+      };
+
+      const swapTo = (nextIdx) => {
+        if (swapping) return;
+        swapping = true;
+        lastSwap = performance.now();
+
+        if (reducedMotion) {
+          cIdx = nextIdx % charIds.length;
+          updateIndicators(cIdx);
+          updateHeroMeta(charIds[cIdx]);
+          flashFrames = 0;
+          swapping = false;
+          return;
+        }
+
+        cv.classList.add('mm-hero-out');
+        if (ghostEl) ghostEl.classList.add('mm-fade');
+        if (infoEl) infoEl.classList.add('mm-fade');
+
+        swapTimer1 = setTimeout(() => {
+          if (wipeEl) wipeEl.classList.add('is-active');
+          cIdx = nextIdx % charIds.length;
+          tickCount = 0;
+          flashFrames = 6;
+          updateIndicators(cIdx);
+          updateHeroMeta(charIds[cIdx]);
+
+          cv.classList.remove('mm-hero-out');
+          cv.classList.add('mm-hero-in');
+          if (ghostEl) ghostEl.classList.remove('mm-fade');
+          if (infoEl) infoEl.classList.remove('mm-fade');
+
+          swapTimer2 = setTimeout(() => {
+            if (wipeEl) wipeEl.classList.remove('is-active');
+          }, 120);
+
+          swapTimer3 = setTimeout(() => {
+            cv.classList.remove('mm-hero-in');
+            swapping = false;
+          }, 240);
+        }, 180);
+      };
+
+      updateIndicators(cIdx);
       updateHeroMeta(charIds[cIdx]);
+
+      // Pointer parallax (desktop >= 1100px with fine pointer only)
+      let pTargetX = 0, pTargetY = 0, pCurX = 0, pCurY = 0;
+      let parallaxReq = null;
+      const canParallax = !reducedMotion && typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer:fine)').matches;
+      const onPointerMove = (e) => {
+        if (!canParallax || vw < 1100) return;
+        pTargetX = ((e.clientX / vw) - 0.5) * 2;
+        pTargetY = ((e.clientY / vh) - 0.5) * 2;
+      };
+      if (canParallax) {
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        const pLoop = () => {
+          if (!this.cur || this.cur.id !== 'main') return;
+          parallaxReq = requestAnimationFrame(pLoop);
+          if (vw < 1100) {
+            if (pCurX !== 0 || pCurY !== 0) {
+              pCurX = 0; pCurY = 0;
+              sMain.style.setProperty('--px', '0px');
+              sMain.style.setProperty('--py', '0px');
+            }
+            return;
+          }
+          pCurX += (pTargetX * 6 - pCurX) * 0.12;
+          pCurY += (pTargetY * 6 - pCurY) * 0.12;
+          sMain.style.setProperty('--px', pCurX.toFixed(2) + 'px');
+          sMain.style.setProperty('--py', pCurY.toFixed(2) + 'px');
+        };
+        parallaxReq = requestAnimationFrame(pLoop);
+      }
 
       const loop = (now) => {
         if (!this.cur || this.cur.id !== 'main') return;
         this.heroAnimReq = requestAnimationFrame(loop);
+        if (typeof document !== 'undefined' && document.hidden) return;
 
         // Throttle to 30 FPS
         if (now - lastFrameT < 32) return;
         lastFrameT = now;
 
-        // Auto swap every 6s
-        if (now - lastSwap > 6000) {
-          cIdx = (cIdx + 1) % charIds.length;
-          lastSwap = now;
-          updateHeroMeta(charIds[cIdx]);
+        // Auto swap every 6s unless pointer is over indicators
+        if (!indPaused && !swapping && now - lastSwap > 6000 && charIds.length > 1) {
+          swapTo((cIdx + 1) % charIds.length);
         }
 
-        const ch = global.G.chars[charIds[cIdx]];
+        const charId = charIds[cIdx];
+        const ch = global.G.chars[charId];
         if (!ch || !ch.atlas || !ch.img) return;
 
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        const fid = this.animFrameId(ch, ['idle'], frame * 10);
-        const hsc = (ch.def && ch.def.sc) || 1;
-        const fh = (ch.atlas.frames[fid] && ch.atlas.frames[fid].h) || 100;
-        this.drawSpriteFrame(ctx, ch, fid, cv.width / 2, cv.height - 14, Math.min(2.4, (cv.height - 30) / (fh * hsc)) * hsc);
-        frame++;
+        // Compute responsive sprite target size & position
+        let targetH, cx, baseY;
+        if (vw >= 600 && vh > vw) {
+          // Tablet portrait
+          targetH = vh * 0.36;
+          cx = cw * 0.62;
+          baseY = chPx * 0.42;
+        } else if (vw < 600 && vh > vw) {
+          // Mobile portrait
+          targetH = vh * 0.34;
+          cx = cw * 0.50;
+          baseY = chPx * 0.39;
+        } else if (vh <= 480) {
+          // Mobile landscape
+          targetH = vh * 0.62;
+          cx = cw * 0.72;
+          baseY = chPx * 0.86;
+        } else if (vw >= 760 && vw < 1100) {
+          // Tablet landscape
+          targetH = vh * 0.66;
+          cx = cw * 0.68;
+          baseY = chPx * 0.88;
+        } else {
+          // Desktop
+          targetH = vh * 0.72;
+          cx = cw * 0.64;
+          baseY = chPx * 0.88;
+        }
+
+        // Use atlas fps (idle animation runs at 2 ticks per 30fps frame -> 60fps equivalent)
+        const fid = this.animFrameId(ch, ['idle'], tickCount * 2);
+        const idle0 = this.animFrameId(ch, ['idle'], 0) || fid;
+        const fdRef = (idle0 && ch.atlas.frames[idle0]) || (fid && ch.atlas.frames[fid]);
+        const fd = fid && ch.atlas.frames[fid];
+        if (!fd || !fdRef) return;
+
+        const fh = fdRef.h || 100;
+        const scale = Math.max(0.5, Math.min(7, Math.round((targetH / fh) * 4) / 4));
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cw, chPx);
+        ctx.imageSmoothingEnabled = false;
+
+        if (flashFrames > 0 && !reducedMotion) {
+          const wSil = getSilhouette(ch, charId, fid, '#FFFFFF');
+          drawSilFrame(wSil, fd, cx, baseY, scale);
+          flashFrames--;
+        } else {
+          // Hard drop shadow (-10px, +8px) * scale at 60% opacity
+          const bSil = getSilhouette(ch, charId, fid, '#050505');
+          ctx.save();
+          ctx.globalAlpha = 0.6;
+          drawSilFrame(bSil, fd, cx - 10 * scale, baseY + 8 * scale, scale);
+          ctx.restore();
+
+          // Hard yellow rim light (+4px, -4px) * scale
+          const ySil = getSilhouette(ch, charId, fid, '#FFD54A');
+          drawSilFrame(ySil, fd, cx + 4 * scale, baseY - 4 * scale, scale);
+
+          // Actual sprite
+          this.drawSpriteFrame(ctx, ch, fid, cx, baseY, scale);
+        }
+
+        tickCount++;
       };
       this.heroAnimReq = requestAnimationFrame(loop);
+
+      this._heroCleanup = () => {
+        if (this.heroAnimReq) { cancelAnimationFrame(this.heroAnimReq); this.heroAnimReq = null; }
+        if (parallaxReq) { cancelAnimationFrame(parallaxReq); parallaxReq = null; }
+        if (ro) { ro.disconnect(); ro = null; }
+        window.removeEventListener('resize', measureCanvas);
+        if (canParallax) window.removeEventListener('pointermove', onPointerMove);
+        if (indEl) {
+          indEl.removeEventListener('pointerenter', onIndEnter);
+          indEl.removeEventListener('pointerleave', onIndLeave);
+        }
+        if (swapTimer1) clearTimeout(swapTimer1);
+        if (swapTimer2) clearTimeout(swapTimer2);
+        if (swapTimer3) clearTimeout(swapTimer3);
+        silCache.clear();
+        cv.classList.remove('mm-hero-out', 'mm-hero-in');
+        if (wipeEl) wipeEl.classList.remove('is-active');
+        if (ghostEl) ghostEl.classList.remove('mm-fade');
+        if (infoEl) infoEl.classList.remove('mm-fade');
+        sMain.style.removeProperty('--px');
+        sMain.style.removeProperty('--py');
+      };
     },
 
     stopHeroCarousel() {
+      if (this._heroCleanup) {
+        this._heroCleanup();
+        this._heroCleanup = null;
+      }
       if (this.heroAnimReq) {
         cancelAnimationFrame(this.heroAnimReq);
         this.heroAnimReq = null;
