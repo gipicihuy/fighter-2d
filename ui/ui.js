@@ -975,7 +975,7 @@
                   <div class="cs-move-body">
                     <div class="cs-move-top">
                       <span class="cs-move-name" id="ui-move-name">Skill</span>
-                      <span class="cs-move-cost" id="ui-move-cost">20 ENERGI</span>
+                      <span class="cs-move-cost" id="ui-move-cost" data-tone="skill" role="img" aria-label="Butuh 20 energi" title="Butuh 20 energi"></span>
                     </div>
                     <div class="cs-move-desc" id="ui-move-text">Deskripsi jurus...</div>
                   </div>
@@ -985,7 +985,7 @@
                   <div class="cs-move-body">
                     <div class="cs-move-top">
                       <span class="cs-move-name" id="ui-ult-name">Ultimate</span>
-                      <span class="cs-move-cost" id="ui-ult-cost">50 ENERGI</span>
+                      <span class="cs-move-cost" id="ui-ult-cost" data-tone="ult" role="img" aria-label="Butuh 50 energi" title="Butuh 50 energi"></span>
                     </div>
                     <div class="cs-move-desc" id="ui-ult-text">Deskripsi ultimate...</div>
                   </div>
@@ -2119,6 +2119,24 @@
       ctx.drawImage(ch.img, fd.x * hs, fd.y * hs, fd.w * hs, srcH * hs, (canvas.width - dw) / 2, 0, dw, dh);
     },
 
+    // Biaya energi jurus: ikon petir + angka + bar 10 pip (1 pip = 10 energi dari total 100), bukan teks "NN ENERGI"
+    renderCost(el, cost) {
+      if (!el) return;
+      const max = (global.MAXEN || 100);
+      const pips = Math.max(1, Math.min(10, Math.round((cost / max) * 10)));
+      if (!el.querySelector('.cs-cost-pips')) {
+        el.innerHTML =
+          '<svg class="cs-cost-bolt" viewBox="0 0 12 16" aria-hidden="true"><path d="M7.4 0 0.6 9.2h4.3L3.9 16l7.5-9.6H7L7.4 0z"/></svg>' +
+          '<b class="cs-cost-num"></b>' +
+          '<span class="cs-cost-pips" aria-hidden="true">' + '<i></i>'.repeat(10) + '</span>';
+      }
+      el.querySelector('.cs-cost-num').textContent = cost;
+      const dots = el.querySelectorAll('.cs-cost-pips i');
+      for (let i = 0; i < dots.length; i++) dots[i].classList.toggle('is-on', i < pips);
+      el.setAttribute('aria-label', 'Butuh ' + cost + ' energi');
+      el.title = 'Butuh ' + cost + ' energi';
+    },
+
     renderSegBar(el, norm) {
       if (!el) return;
       const filled = Math.max(1, Math.min(10, Math.round((norm || 0) * 10)));
@@ -2164,14 +2182,14 @@
         const mCost = q(container, '#ui-move-cost');
         if (mName) mName.textContent = skill.name || 'Skill';
         if (mText) mText.textContent = skill.text || '';
-        if (mCost) mCost.textContent = (skill.cost || 20) + ' ENERGI';
+        this.renderCost(mCost, skill.cost || 20);
 
         const uName = q(container, '#ui-ult-name');
         const uText = q(container, '#ui-ult-text');
         const uCost = q(container, '#ui-ult-cost');
         if (uName) uName.textContent = ult.name || 'Ultimate';
         if (uText) uText.textContent = ult.text || '';
-        if (uCost) uCost.textContent = (ult.cost || (global.ULTC || 50)) + ' ENERGI';
+        this.renderCost(uCost, ult.cost || (global.ULTC || 50));
       };
 
       const p1Lbl = q(container, '#ui-p1-label');

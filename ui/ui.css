@@ -1794,10 +1794,42 @@
   text-transform: uppercase;
 }
 #screen-character .cs-move-cost {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--m-grey);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
   white-space: nowrap;
+  color: var(--m-white);
+}
+#screen-character .cs-cost-bolt {
+  width: 9px;
+  height: 13px;
+  fill: var(--m-yellow);
+}
+#screen-character .cs-cost-num {
+  min-width: 2ch;
+  font-size: 16px;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+#screen-character .cs-cost-pips {
+  display: inline-flex;
+  gap: 2px;
+}
+#screen-character .cs-cost-pips i {
+  width: 5px;
+  height: 11px;
+  background: var(--m-grey-lo);
+  transform: skewX(-12deg);
+}
+#screen-character .cs-cost-pips i.is-on {
+  background: var(--m-white);
+}
+#screen-character .cs-move-cost[data-tone="ult"] .cs-cost-pips i.is-on {
+  background: var(--m-yellow);
 }
 #screen-character .cs-move-desc {
   font-size: 13px;
@@ -2028,6 +2060,8 @@
   #screen-character .cs-moves { gap: 4px; }
   #screen-character .cs-move-row { padding: 3px 8px; }
   #screen-character .cs-keycap { width: 22px; height: 22px; font-size: 11px; }
+  #screen-character .cs-cost-num { font-size: 13px; }
+  #screen-character .cs-cost-pips i { width: 4px; height: 9px; }
   #screen-character .cs-bottom-bar { height: max(64px, 20vh); gap: 10px; padding-top: 4px; }
   #screen-character .cs-slots { flex-direction: row; min-width: auto; }
   #screen-character .fx-slot-chip { height: 36px; padding: 0 10px; font-size: 11px; }
