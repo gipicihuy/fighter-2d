@@ -627,7 +627,7 @@
         </div>
 
         <header class="md-top-bar">
-          <button class="fx-btn-back ui-back-btn"><span>◀ KEMBALI</span></button>
+          <button class="fx-btn-back ui-back-btn"><span><i class="ico ico-prev" aria-hidden="true"></i>KEMBALI</span></button>
           <div class="md-title-wrap">
             <h1 class="md-title">PILIH MODE</h1>
             <div class="md-title-bar"></div>
@@ -693,7 +693,7 @@
 
             <div class="md-action-row">
               <button class="fx-btn md-next-btn" id="ui-btn-mode-next">
-                <span>LANJUT ▶</span>
+                <span>LANJUT<i class="ico ico-next" aria-hidden="true"></i></span>
               </button>
             </div>
           </section>
@@ -900,7 +900,7 @@
       const sChar = this.createScreenElement(root, 'character', `
         <div class="ui-bg-lines"></div>
         <div class="ui-nav-bar">
-          <button class="ui-btn is-icon ui-back-btn">◀ KEMBALI</button>
+          <button class="ui-btn is-icon ui-back-btn"><i class="ico ico-prev" aria-hidden="true"></i>KEMBALI</button>
           <h1 class="ui-screen-title">PILIH PETARUNG</h1>
           <span class="ui-screen-badge" id="ui-cs-mode-badge">SINGLE PLAYER</span>
         </div>
@@ -968,7 +968,7 @@
           </div>
 
           <button class="ui-btn is-primary" id="ui-btn-confirm-char" style="padding: 10px 24px;">
-            LANJUT KE ARENA ▶
+            LANJUT KE ARENA<i class="ico ico-next" aria-hidden="true"></i>
           </button>
         </div>
       `);
@@ -1024,7 +1024,7 @@
       const sStage = this.createScreenElement(root, 'stage', `
         <div class="ui-bg-lines"></div>
         <div class="ui-nav-bar">
-          <button class="ui-btn is-icon ui-back-btn">◀ KEMBALI</button>
+          <button class="ui-btn is-icon ui-back-btn"><i class="ico ico-prev" aria-hidden="true"></i>KEMBALI</button>
           <h1 class="ui-screen-title">PILIH ARENA PERTANDINGAN</h1>
           <span class="ui-screen-badge">STAGE</span>
         </div>
@@ -1057,7 +1057,7 @@
 
         <div style="display:flex; justify-content:flex-end;">
           <button class="ui-btn is-primary" id="ui-btn-confirm-stage" style="padding:10px 28px;">
-            SIAP BERTARUNG ▶
+            SIAP BERTARUNG<i class="ico ico-next" aria-hidden="true"></i>
           </button>
         </div>
       `);
@@ -1223,7 +1223,7 @@
       const sSettings = this.createScreenElement(root, 'settings', `
         <div class="ui-bg-lines"></div>
         <div class="ui-nav-bar">
-          <button class="ui-btn is-icon ui-back-btn">◀ KEMBALI</button>
+          <button class="ui-btn is-icon ui-back-btn"><i class="ico ico-prev" aria-hidden="true"></i>KEMBALI</button>
           <h1 class="ui-screen-title">PENGATURAN</h1>
           <span class="ui-screen-badge">OPSI</span>
         </div>
@@ -1349,7 +1349,7 @@
       const sCredits = this.createScreenElement(root, 'credits', `
         <div class="ui-bg-lines"></div>
         <div class="ui-nav-bar">
-          <button class="ui-btn is-icon ui-back-btn">◀ KEMBALI</button>
+          <button class="ui-btn is-icon ui-back-btn"><i class="ico ico-prev" aria-hidden="true"></i>KEMBALI</button>
           <h1 class="ui-screen-title">KREDIT & PENGEMBANGAN</h1>
           <span class="ui-screen-badge">INFO</span>
         </div>

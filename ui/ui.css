@@ -511,10 +511,15 @@
 #screen-main.mm-entered .mm-btn:not(.is-disabled):hover::after,
 #screen-main.mm-entered .mm-btn:not(.is-disabled):focus-visible::after,
 #screen-main.mm-entered .mm-btn:not(.is-disabled).is-selected::after {
-  content: "\25B6\25B6";
-  font-size: 0.7em;
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.95em;
+  background: currentColor;
+  -webkit-mask: var(--ico-next) center / contain no-repeat;
+  mask: var(--ico-next) center / contain no-repeat;
   transform: skewX(12deg);
-  margin-left: 12px;
+  margin-left: 14px;
 }
 #screen-main.mm-entered .fx-btn:not(.is-disabled).is-selected::before,
 #screen-mode.md-entered .fx-btn:not(.is-disabled).is-selected::before {
@@ -2350,3 +2355,22 @@
   .ui-vs-canvas{width:min(150px,38vh);height:min(150px,38vh);}
 }
 #screen-versus{position:absolute;inset:0;}
+
+
+/* --- Ikon panah (chevron) bersama: bentuk siku tegas, seragam di semua tombol Kembali / Lanjut --- */
+:root {
+  --ico-next: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'><polygon points='0,0 5,0 12,9 5,18 0,18 7,9'/></svg>");
+  --ico-prev: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'><polygon points='12,0 7,0 0,9 7,18 12,18 5,9'/></svg>");
+}
+.ico {
+  display: inline-block;
+  flex: none;
+  width: 0.6em;
+  height: 0.95em;
+  background: currentColor;
+  vertical-align: -0.12em;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+.ico-prev { -webkit-mask-image: var(--ico-prev); mask-image: var(--ico-prev); margin-right: 0.7em; }
+.ico-next { -webkit-mask-image: var(--ico-next); mask-image: var(--ico-next); margin-left: 0.7em; }
