@@ -75,7 +75,7 @@ Langsung main tanpa menu: `http://localhost:3000/?auto=1&l=hard` (level: easy / 
 | **Skill / proyektil (20 energi)** | U (atau V) | ikon api (ring = isi energi) |
 | **ULT (50 energi)** | I (atau B) | ikon petir merah (menyala kalau siap) |
 | **Tangkap (Throw)** | G / J+K | - |
-| **Heal (tahan, 30 energi)** | H | ikon `+` hijau |
+| **Medkit (Heal)** | H | ikon `+` hijau |
 
 Tombol lain: **F** fullscreen (atau tombol ⛶), **M** mute (atau tombol 🔊), **F3** overlay debug (hitbox/hurtbox, frame data, guard meter, recoverable HP). Suara di-generate lewat WebAudio, tanpa file.
 
@@ -253,9 +253,9 @@ Semua parameter tuning berada di objek konfigurasi `COMBAT` di `index.html`, dan
 
 ### 1. Damage Number (`DmgFx`)
 - **Deteksi berbasis delta**: membandingkan `f.hp` dengan `f.lastHp` tiap tick sehingga setiap sumber damage aktual (pukulan, tendangan, heavy, throw, chip blok, ULT, clash, interception, summon, dot) tercatat akurat tanpa angka palsu saat HP terkena *clamp*.
-- **Gaya visual per jenis**: Normal (putih), Heavy/Knockdown (kuning), Counter (oranye), Punish (merah-oranye), Throw (ungu muda), Chip blok `(N)` (biru pucat miring), ULT (emas besar), Clash (putih-merah), Heal `+N` (hijau), Dodge (`MISS` abu muda).
+- **Gaya visual per jenis** (ukuran besar ala arcade/Free Fire, outline tebal): Normal (`22px` putih), Heavy/Knockdown (`27px` kuning), Counter (`32px` oranye), Punish (`32px` merah-oranye), Throw (`26px` ungu muda), Chip blok `(N)` (`18px` biru pucat miring), ULT (`40px` emas besar), Clash (`28px` putih-merah), Heal `+N` (`24px` hijau), Dodge (`24px` `MISS` abu muda).
 - **Total combo**: menampilkan `N HITS  XX DMG` di atas target selama combo berlangsung hingga ±1 detik setelah selesai.
-- **Performa**: menggunakan *object pool* tetap (maks 48 slot, nol alokasi per frame), *camera culling*, kompensasi zoom, dan agregasi angka dalam jendela 8 tick pada mode pasukan (1 vs banyak).
+- **Performa**: menggunakan *object pool* tetap (maks 64 slot, nol alokasi per frame), *camera culling*, kompensasi zoom, dan tampil per-hit (`aggregateWindow: 0`).
 - Opsi menu: **Angka Damage** (`Mati / Sederhana / Lengkap`).
 
 ### 2. Realisme & Game Feel Pertarungan
@@ -271,15 +271,21 @@ Semua parameter tuning berada di objek konfigurasi `COMBAT` di `index.html`, dan
   - **Throw Tech**: menekan `G` / `J+K` dalam jendela 8 tick saat ditangkap akan menolak lemparan (`TECH!`).
 
 ### 3. Sistem Heal (`HealSys`)
-- **Recoverable Health**: 35% damage non-ULT/clash/throw menjadi segmen *white life* (kuning pucat di belakang bar HP). Jika tidak terkena hit selama 2 detik, pulih bertahap (~8 HP/detik). Kena hit lagi menghanguskan 50% sisa segmen.
-- **Skill Heal Aktif (`H`)**: tahan `H` (atau tombol `+` hijau di HP) dengan biaya 30 energi selama 1,2 detik untuk memulihkan +18 HP (1,15× untuk Karakter 1 & Patrick). Maks 2 kali/ronde, cooldown 12 detik, terputus bila kena hit (tanpa hyper armor).
-- **Item Pemulih (Mode Pasukan)**: musuh yang K.O. berpeluang menjatuhkan kelapa muda (+10 HP, maks 3 aktif, durasi 8 detik).
-- **Heal Tim**: saat `tim ≥ 2`, skill Heal juga memulihkan ally terdekat (efisiensi 60%, radius 180 px).
+- **Recoverable Health**: 40% damage non-ULT/clash/throw menjadi segmen *white life* (kuning pucat di belakang bar HP). Jika tidak terkena hit selama 1,5 detik (`90 tick`), pulih bertahap (`0.18/tick`). Kena hit lagi menghanguskan 35% sisa segmen.
+- **Medkit (`H`)**: 3 charge per ronde (tanpa biaya energi), cast 1,3 detik dengan *cast bar* di atas kepala → **+30 HP instan + 12 HP regen** selama 3 detik (`1,15×` untuk Karakter 1 & Patrick). Cooldown 6 detik, tidak bisa dipakai saat HP ≥ 90% (`HP PENUH`), dan terputus bila kena hit (refund jika terputus di < 40% cast). Anti-stall: energi dari damage diterima berkurang 50% selama regen aktif, efisiensi turun 50% jika timer < 15 detik & HP lawan < 20%.
+- **Heal on KO & Item Pemulih (Mode Pasukan)**: membunuh musuh memberi **+6 HP** instan dan peluang drop kelapa muda (**+15 HP**, maks 3 aktif, durasi 10 detik).
+- **Heal Tim**: saat `tim ≥ 2`, Medkit juga memulihkan ally terdekat dalam radius 200 px (efisiensi 70%).
 - Opsi menu: **Sistem Heal** (`Mati / Recoverable / Penuh`) dan **Item Pemulih** (`Mati / Hidup`).
 
-### 4. Overlay Debug (`F3`) & Pengujian
-- Tekan **F3** (atau aktifkan di Pengaturan) untuk menampilkan hurtbox (hijau), hitbox aktif (merah), state, frame saat ini, frame data, frame advantage, combo scaling, guard meter, recoverable HP, cooldown heal, dan jumlah slot pool `DmgFx`.
+### 4. Health Bar di Atas Karakter (`HpBarFx`) & Angka HP di HUD
+- **Health bar di atas kepala**: mengikuti posisi interpolasi tiap petarung hidup dengan warna hijau/kuning/merah, *ghost damage* putih, segmen recoverable, segmen cast Medkit, pembagi tiap 25 HP, identitas tim (biru/merah), penanda segitiga pemain utama, serta angka `HP/100` (dibulatkan ke atas, min 1 saat hidup).
+- **LOD mode pasukan (> 4 petarung)**: bar penuh + angka hanya untuk pemain utama, target terdekat, petarung yang baru kena hit (±2 detik), dan HP < 30%; sisanya bar mini tanpa angka.
+- **HUD atas (Canvas & DOM)**: menampilkan angka `HP / 100`, `EN / 100`, serta ikon Medkit `✚×N [H]` yang berkedip saat HP < 40% dan siap pakai.
+- Opsi menu: **Health Bar di Atas Karakter** (`Mati / Ringkas / Semua`) dan **Angka HP & Energi** (`Mati / Hidup`).
+
+### 5. Overlay Debug (`F3`) & Pengujian
+- Tekan **F3** (atau aktifkan di Pengaturan) untuk menampilkan hurtbox (hijau), hitbox aktif (merah), state, frame saat ini, frame data, frame advantage, combo scaling, guard meter, recoverable HP, charge/cooldown/progres Medkit, slot pool `DmgFx`, dan jumlah bar LOD (`full+mini`).
 - Tes headless:
-  - `node tools/ui_tests/combat_tests.js` (6 unit/regresi tes: anti angka palsu, batas MAXHP, tidak revive HP 0, interupsi channel, pool tidak bocor, batas comboKd).
-  - `node tools/ui_tests/sim_bench.js` (simulasi bot-vs-bot hard/normal + benchmark 10 vs 10).
+  - `node tools/ui_tests/combat_tests.js` (9 unit/regresi tes).
+  - `node tools/ui_tests/sim_bench.js` (simulasi bot-vs-bot hard/normal, diagnosis Medkit, & benchmark 10 vs 10).
   - `node tools/ui_tests/determinism.js` & `node tools/ui_tests/fps_bench.js`.
