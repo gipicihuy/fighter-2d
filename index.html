@@ -762,10 +762,19 @@ const HealSys={
  },
  maybeDrop(f){
   const dc=COMBAT.heal.drops;
-  if(COMBAT.heal.mode==='off'||!dc.enabled||f.dropChecked||f.side!==2)return;
+  if(COMBAT.heal.mode==='off'||f.dropChecked||f.side!==2)return;
   f.dropChecked=true;
   if(G.enemies.length<=1&&G.allies.length===0)return;
-  if(G.drops.length>=dc.max)return;
+  if(!f.koHealDone&&dc.koHeal>0){
+   f.koHealDone=true;
+   const kl=f.lastAttacker;
+   if(kl&&kl.hp>0&&kl.hp<MAXHP&&kl.side===1){
+    const add=Math.min(MAXHP-kl.hp,dc.koHeal);
+    kl.hp+=add;kl.lastHp=kl.hp;
+    if(add>0)DmgFx.spawn(kl,Math.round(add),'heal');
+   }
+  }
+  if(!dc.enabled||G.drops.length>=dc.max)return;
   const ch=dc.chance+(G.p1&&G.p1.hp<35?dc.lowHpBoost:0);
   if(Math.random()<ch)G.drops.push({x:Math.max(30,Math.min(WW-30,f.x)),y:0,t:0,max:dc.life,amt:dc.amount});
  },
@@ -1991,7 +2000,7 @@ const G={
 /* ---------- HASHIM: summon pohon sawit & badak jawa ---------- */
  canUlt(f,sp){return f.hp>0&&!f.carried&&f.state!=='win'&&(sp.pierce?!(f.state==='dash'&&f.dT>9):f.vulnerable())},
  hurt(att,o,v,spec){
-  const d=scl(att,o,v),fl=spec&&spec.noKill?Math.min(o.hp,5):0;o.lastHitKind=(spec&&spec.big)?'ult':'heavy';o.hp=Math.max(fl,o.hp-d);att.en=Math.min(MAXEN,att.en+d*(spec?.5:1.5));o.en=Math.min(MAXEN,o.en+d*1.1);
+  const d=scl(att,o,v),fl=spec&&spec.noKill?Math.min(o.hp,5):0;o.lastAttacker=att;o.lastHitAt=G.pt;o.lastHitKind=(spec&&spec.big)?'ult':'heavy';o.hp=Math.max(fl,o.hp-d);att.en=Math.min(MAXEN,att.en+d*(spec?.5:1.5));o.en=Math.min(MAXEN,o.en+d*1.1);
   // UI-HOOK H4: Read-only match stats
   if(window.UI&&UI.stats){
    if(att===this.p1){UI.stats.damageDealt+=d;UI.stats.hits++}
@@ -2223,7 +2232,7 @@ const G={
    this.fx.push({k:'ring',x:(att.x+tg.x)/2,y:50,t:0,max:14,r0:4,r1:36,c:'#8ee6ff',c2:'#ffffff',fl:.7,lw:2,lw2:4});
    SND.play('block');this.stop=Math.max(this.stop,5);return;
   }
-  const d=scl(att,tg,13);tg.lastHitKind='throw';tg.hp=Math.max(0,tg.hp-d);tg.flashT=2;tg.squashT=6;att.en=Math.min(MAXEN,att.en+d*1.5);tg.en=Math.min(MAXEN,tg.en+d);
+  const d=scl(att,tg,13);tg.lastAttacker=att;tg.lastHitAt=this.pt;tg.lastHitKind='throw';tg.hp=Math.max(0,tg.hp-d);tg.flashT=2;tg.squashT=6;att.en=Math.min(MAXEN,att.en+d*1.5);tg.en=Math.min(MAXEN,tg.en+d);
   tg.face=-dir;tg.knockdown(dir,4.8);tg.vy=Math.max(tg.vy,5);
   this.banner2(tg.x,130,'THROW!',13,'#ffd54a');
   this.fx.push({k:'ring',x:tg.x,y:tg.y+40,t:0,max:16,r0:4,r1:50,c:'#fff3b0',c2:'#ffb347',fl:1,lw:3,lw2:5});
@@ -2761,6 +2770,7 @@ const G={
   const d=scl(att,def,(m.dmg||0)*cm*cr*(this.cleaveMul||1)*Math.max(.4,1-.12*def.combo));
   att.hitOrBlock=true;
   if(def.y>0&&!m.drain&&!m.pierce)def.juggleHits++;
+  def.lastAttacker=att;def.lastHitAt=this.pt;
   def.lastHitKind=tag==='PUNISH!'?'punish':(tag==='COUNTER!'?'counter':(m.kd||m.big?'heavy':'normal'));
   def.hp=Math.max(0,def.hp-d);def.flashT=2;def.squashT=6;if(!(def.armorT>0))def.combo++;
   att.en=Math.min(MAXEN,att.en+d*2.2);def.en=Math.min(MAXEN,def.en+d*1.3*(def.medkitRegenT>0?.5:1));
