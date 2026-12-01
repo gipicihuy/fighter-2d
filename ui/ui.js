@@ -2573,6 +2573,15 @@
       this.go('battle');
     },
 
+    fitHudName(el) {
+      const key = el.textContent + '|' + (el.parentElement ? el.parentElement.clientWidth : 0) + '|' + window.innerWidth;
+      if (el._fitKey === key) return;
+      el._fitKey = key;
+      el.style.fontSize = '';
+      let fs = parseFloat(getComputedStyle(el).fontSize) || 14;
+      while (el.scrollWidth > el.clientWidth + 0.5 && fs > 7) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+    },
+
     updateHud(g) {
       if (!g || !g.p1) return;
       const p1 = g.p1;
@@ -2654,7 +2663,7 @@
           p1Med.className = 'ui-hud-medkit ' + stCls + (rdy && p1.hp < 40 ? ' is-low' : '');
         }
       }
-      if (p1Name) p1Name.textContent = p1.label || 'P1';
+      if (p1Name) { p1Name.textContent = p1.label || 'P1'; this.fitHudName(p1Name); }
 
       // CPU HP & Energy
       if (p2) {
@@ -2667,6 +2676,15 @@
         const p2Rec = document.getElementById('ui-hud-p2-rec');
         const p2En = document.getElementById('ui-hud-p2-en');
         const p2Name = document.getElementById('ui-hud-p2-name');
+        const p2HpNum = document.getElementById('ui-hud-p2-hpnum');
+        const p2EnNum = document.getElementById('ui-hud-p2-ennum');
+        if (p2HpNum) {
+          p2HpNum.style.display = showNum ? '' : 'none';
+          if (showNum) {
+            const n2 = p2.hp <= 0 ? 0 : Math.max(1, Math.ceil(p2.hpNumShow || p2.hp));
+            p2HpNum.textContent = `${n2} / ${global.MAXHP}`;
+          }
+        }
 
         if (p2Live) {
           p2Live.style.width = p2HpPct + '%';
@@ -2679,7 +2697,7 @@
           p2Rec.style.width = p2RecPct + '%';
         }
         updEnergy(p2, p2En, p2EnNum, document.getElementById('ui-hud-p2-gmrow'), document.getElementById('ui-hud-p2-gm'));
-        if (p2Name) p2Name.textContent = p2.label || 'CPU';
+        if (p2Name) { p2Name.textContent = p2.label || 'CPU'; this.fitHudName(p2Name); }
       }
 
       // Timer
