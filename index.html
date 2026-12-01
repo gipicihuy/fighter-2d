@@ -216,7 +216,7 @@ const DmgFx={
    hit:[frameAwal,frameAkhir] = frame aktif (index di animasi)   rx:[jarak depan min,max] dari tengah badan
    fire = frame saat proyektil keluar   kd = knockdown   end = jeda setelah animasi (tick @60fps) */
 // pengali damage: atk = damage keluar penyerang; def = damage masuk ke yang diserang; vs = override def untuk penyerang tertentu (per id)
-const scl=(att,def,v)=>{const d=def.def,r=d.vs&&d.vs[att.id]!=null?d.vs[att.id]:(d.def||1);return Math.max(1,Math.round((v||0)*(att.def.atk||1)*r))};
+const scl=(att,def,v,cap)=>{const d=def.def,r=d.vs&&d.vs[att.id]!=null?d.vs[att.id]:(d.def||1),mul=(att.def.atk||1)*r;return Math.max(1,Math.round((v||0)*(cap?Math.min(mul,cap):mul)))};
 const CLASH_DMG=40,CLASH_R=360; // damage MAKSIMUM tepat di titik benturan; turun seiring jarak (damage falloff), radius CLASH_R
 const A_=(frames,fps,loop)=>({frames,fps:fps||1,loop:!!loop});
 const rng=(p,a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(p+String(i).padStart(2,'0'));return o};
@@ -257,7 +257,7 @@ const CHARDEF={
    // ULT: lempar SAWIT RAKSASA (proyektil cepat & rendah -> bisa dihindari dengan lompat atau diblok)
    ult  :{anim:A_(['r5_02','r5_03','r5_04','r5_05','r5_06','r5_07','r5_01'],10),fire:5,cost:ULTC,armor:true,end:12,
           intercept:{pow:100,r:36,turn:.35,win:[10,9999],aiChance:{easy:.05,normal:.2,hard:.4}},
-          proj:{vfx:'sawit_big',size:120,ph:42,vx:7,dmg:8,drain:{n:6,every:5,dmg:10},homing:true,spread:true,blast:420,pierce:true,chip:10,kd:true,kb:5,big:true,boom:true,sfx:'sawitthrow',hitSfx:'sawitboom'}}
+          proj:{vfx:'sawit_big',size:120,ph:42,vx:7,dmg:8,drain:{n:6,every:5,dmg:10},homing:true,spread:true,mulCap:.72,blast:420,pierce:true,chip:10,kd:true,kb:5,big:true,boom:true,sfx:'sawitthrow',hitSfx:'sawitboom'}}
   }},
  patrick:{
   color:'#4fc3ff',healMul:1.15,
@@ -292,7 +292,7 @@ const CHARDEF={
                 rhino:{delay:54,speed:12,maxRun:900,dmg:14,carryDmg:1.5,every:8,wallDmg:16,maxCarry:120,stop:9,scale:1.25,big:true,pierce:true,antiAir:true,combo:true,text:'JAWA BEAST RAMPAGE COMBO!'}}}
   }},
  madura:{
-  color:'#d32f2f',sawitGuard:true,djump:1,atk:1.32,def:.75,vs:{patrick:.14,default:.10,sawit:.88,bro:.98},autoDodge:{chance:.4,cd:60,dur:18},spinWin:true,spd:1.28,dash:true,dashCd:22,stunMul:.4,comboKd:6,armorAfter:50,downMul:.75,sc:1,
+  color:'#d32f2f',sawitGuard:true,djump:1,atk:1.2,def:.75,vs:{patrick:.14,default:.10,sawit:.88,bro:1.05},autoDodge:{chance:.4,cd:60,dur:18},spinWin:true,spd:1.28,dash:true,dashCd:22,stunMul:.4,comboKd:6,armorAfter:50,downMul:.75,sc:1,
   ultGuard:{parryWin:16,parryMul:.2,luck:.15,dmgMul:.35,cd:360,armor:60,text:'SARUNG SAKTI!'},
   anims:{idle:'idle',walk:'walk',hit:'hit',knock:'knockdown',getup:'getup',win:'victory',
          block:A_(['blk'],1,true),jump:A_(['jump'],1,true),dodge:A_(['u02'],1,true),dash:A_(['u00','u01','u02','u03','u04','u05'],14,true)},
@@ -303,12 +303,12 @@ const CHARDEF={
    // Special: Cambuk Sarung Sakti - menjerat dan menyentak musuh dari jarak jauh
    skill:{anim:'skill_shot',fps:12,hit:[1,2],rx:[10,180],dmg:9,stun:24,pull:true,parry:true,parryWin:[4,20],parryZone:[70,160],pullDist:45,kb:0.4,stop:6,shake:5,armor:true,end:7,cost:20,sfx:'whip'},
    // ULT: ULTI CAROK (ANTI MELESET) - sarung sakti menjangkau seluruh arena tanpa meleset, menjerat musuh di mana pun berada, menariknya mendekat (pull), lalu sabetan celurit brutal beruntun!
-   ult  :{anim:'skill_ultimate',fps:7,hit:[1,3],ideal:60,reach:2400,ry:[0,60],beam:true,snake:true,sarung:true,antiMeleset:true,pierce:true,cost:ULTC,dmg:12,sound:'carok',
+   ult  :{anim:'skill_ultimate',fps:7,hit:[1,3],ideal:60,reach:2400,ry:[0,60],beam:true,snake:true,sarung:true,antiMeleset:true,mulCap:.6,pierce:true,cost:ULTC,dmg:12,sound:'carok',
           intercept:{pow:85,r:32,turn:.35,win:[10,9999],aiChance:{easy:.05,normal:.2,hard:.4}},
           drain:{n:8,every:5,dmg:8,wait:28,pull:true,sarung:true,brutal:true},chip:15,armor:true,kd:true,kb:7,end:25,banner:'ULTI CAROK!'}
   }},
   bro:{
-   color:'#8e24aa',floatWin:true,djump:1,atk:1.38,def:.78,vs:{patrick:.15,default:.12,sawit:.68,madura:.58},autoDodge:{chance:.4,cd:60,dur:18},spd:1.28,dash:true,dashCd:24,stunMul:.45,comboKd:6,armorAfter:48,downMul:.75,sc:1.35,
+   color:'#8e24aa',floatWin:true,djump:1,atk:1.5,def:.78,vs:{patrick:.15,default:.12,sawit:.6,madura:.48},autoDodge:{chance:.4,cd:60,dur:18},spd:1.28,dash:true,dashCd:24,stunMul:.45,comboKd:6,armorAfter:48,downMul:.75,sc:1.35,
    anims:{idle:'idle',walk:'walk',hit:'hit',knock:'knockdown',getup:'getup',win:'victory',
           block:A_(['r0_15'],1,true),jump:A_(['r2_02'],1,true),dodge:A_(['r5_05'],1,true),dash:A_(['r5_05','r5_06'],12,true)},
    moves:{
@@ -319,7 +319,7 @@ const CHARDEF={
     skill:{anim:'skill_shot',fps:12,fire:3,cost:20,end:8,
            proj:{dmg:11,stun:22,kb:3.2,vx:6.2,darkSlash:true,size:52,ph:48,sfx:'heavy'}},
     // ULT: BLACK HOLE (meluncurkan lubang hitam yang berjalan, menyedot musuh ke singularitas, crushing damage, lalu supernova!)
-    ult  :{anim:'skill_ultimate',fps:8,fire:1,ideal:60,reach:2400,ry:[0,80],blackhole:true,antiMeleset:true,cost:ULTC,dmg:8,sound:'bh_charge',
+    ult  :{anim:'skill_ultimate',fps:8,fire:1,ideal:60,reach:2400,ry:[0,80],blackhole:true,antiMeleset:true,mulCap:1.3,cost:ULTC,dmg:8,sound:'bh_charge',
            intercept:{pow:110,r:36,turn:.35,win:[10,9999],aiChance:{easy:.05,normal:.2,hard:.4}},
            drain:{n:10,every:4,dmg:3,wait:14,pull:true,blackhole:true},chip:15,armor:true,kd:true,kb:8.5,end:28,banner:'BLACK HOLE!'}
    }}
@@ -2863,9 +2863,9 @@ const G={
   if(m.drain){ // ULT kena: musuh terkunci, kena beam beruntun lalu knockdown
    // ULI CAROK (tarik sarung) / BLACK HOLE: pukulan pertama tidak boleh membunuh/melempar target sebelum ditarik; yang menghabisi adalah drain/supernova
    def.lastHitKind='ult';
-   def.hp=Math.max((m.drain.pull&&(m.drain.sarung||m.drain.blackhole))?1:0,def.hp-scl(att,def,m.dmg));
+   def.hp=Math.max((m.drain.pull&&(m.drain.sarung||m.drain.blackhole))?1:0,def.hp-scl(att,def,m.dmg,m.mulCap));
    if(def.hp<=0)def.knockdown(dir,m.kb);
-   else{def.gotHit(dir,.4,9999);def.drain={wait:m.drain.wait||0,left:m.drain.n,t:0,every:m.drain.every,dmg:m.drain.dmg,dir,att,aura:!!m.spread,pull:!!m.drain.pull,sarung:!!m.drain.sarung,blackhole:!!m.drain.blackhole,brutal:!!m.drain.brutal}}
+   else{def.gotHit(dir,.4,9999);def.drain={cap:m.mulCap,wait:m.drain.wait||0,left:m.drain.n,t:0,every:m.drain.every,dmg:m.drain.dmg,dir,att,aura:!!m.spread,pull:!!m.drain.pull,sarung:!!m.drain.sarung,blackhole:!!m.drain.blackhole,brutal:!!m.drain.brutal}}
    if(!m.blast)this.flash=8;this.shake=Math.max(this.shake,12);if(!m.blast)this.stop=Math.max(this.stop,6);SND.play(m.hitSfx||(m.sarung?'whip':'ulthit'));
    if(m.boom)for(let i=0;i<6;i++)this.spark(sx+(Math.random()-.5)*34,sy+(Math.random()-.5)*44,i%2?'#ffb347':'#ff5c3c');
    if(m.spread)this.auraHit(def,false);
@@ -3028,7 +3028,7 @@ const G={
    if(d.aura&&d.t%2===0)this.fx.push({k:'glow',x:f.x+(Math.random()-.5)*26,y:f.y+10+Math.random()*30,vy:1.5,t:0,max:20,r0:6,r1:18,c:Math.random()<.5?'#ffd54a':'#ff9a1a'});
    if(d.blackhole&&(!d.att||d.att.hp<=0)){f.drain=null;f.bhPull=null;continue}
    if(d.t>d.wait&&d.left>0&&(d.t-d.wait)%d.every===0){
-    f.lastHitKind='ult';f.hp=Math.max(0,f.hp-scl(d.att,f,d.dmg));d.left--;
+    f.lastHitKind='ult';f.hp=Math.max(0,f.hp-scl(d.att,f,d.dmg,d.cap));d.left--;
     this.spark(f.x+(Math.random()-.5)*28,f.y+20+Math.random()*50,d.att.def.color);
     this.spark(f.x+(Math.random()-.5)*30,f.y+25+Math.random()*45,'#ffd54a');
     if(d.sarung){
@@ -3039,7 +3039,7 @@ const G={
      const xMin=Math.min(d.att.x,f.x)-45,xMax=Math.max(d.att.x,f.x)+45;
      for(const o of this.opps(d.att)){
       if(o!==f&&o.hp>0&&(Math.abs(o.x-f.x)<=85||(o.x>=xMin&&o.x<=xMax))){
-       const cleaveDmg=scl(d.att,o,Math.round(d.dmg*.85));
+       const cleaveDmg=scl(d.att,o,Math.round(d.dmg*.85),d.cap);
        o.lastHitKind='ult';o.hp=Math.max(0,o.hp-cleaveDmg);
        o.gotHit(d.dir,0.5,18);
        this.fx.push({k:'slash',x:o.x,y:o.y+48,ang:(d.left%2?1:-1)*.55,t:0,max:8});
@@ -3065,7 +3065,7 @@ const G={
      f.drain=null;f.bhPull=null;f.knockdown(d.dir,8.5);f.vy=6.5;
      for(const o of this.opps(d.att)){
       if(o!==f&&o.hp>0&&Math.hypot(bx-o.x,by-o.y)<180){
-       o.lastHitKind='ult';o.hp=Math.max(0,o.hp-scl(d.att,o,d.dmg*2));
+       o.lastHitKind='ult';o.hp=Math.max(0,o.hp-scl(d.att,o,d.dmg*2,d.cap));
        o.knockdown(d.dir,7);o.vy=5;
       }
      }

@@ -293,3 +293,5 @@ Semua parameter tuning berada di objek konfigurasi `COMBAT` di `index.html`, dan
   - `node tools/ui_tests/combat_tests.js` (9 unit/regresi tes).
   - `node tools/ui_tests/sim_bench.js` (simulasi bot-vs-bot hard/normal, diagnosis Medkit, & benchmark 10 vs 10).
   - `node tools/ui_tests/determinism.js` & `node tools/ui_tests/fps_bench.js`.
+
+Balance ULT (Sawit, Madura, Bro): damage ULT sekarang dikunci dengan batas pengali (`mulCap`) supaya buff atk/def tidak membuat ULT melonjak. Hasil ukur ke target diam: semua ULT antar Sawit, Madura, dan Bro menyisakan sekitar 50-53 HP dari 100. Simulasi bot vs bot (level normal): Bro menang sekitar 49% lawan Sawit dan 40% lawan Madura, Sawit menang sekitar 42% lawan Madura.
